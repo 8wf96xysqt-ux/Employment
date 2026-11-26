@@ -14,7 +14,7 @@ public:
     static StageManager* GetInstance()
     {
         if (m_Instance == nullptr) {
-            m_Instance = new StageManager(); // インスタンスがなければ自動生成
+            m_Instance = new StageManager();
         }
         return m_Instance;
     }
@@ -28,11 +28,17 @@ public:
         }
     }
 
-    void Load(const char* fileName); 
-    void Start();              
+    void Load(const char* fileName);
+    void Start();
     void ResetEnemies();  // 敵を初期配置に戻す
-    void Draw();                    
-    void Fin();                      
+    void Draw();
+    void Fin();
+
+    // イベントトリガーの配置データを取得
+    const std::vector<EventTriggerObject>& GetEventTriggers() const
+    {
+        return m_EventTriggers;
+    }
 
 private:
     // コンストラクタ（外部からの生成を禁止）
@@ -41,7 +47,9 @@ private:
     // 唯一のマネージャー実体を指す静的ポインタ変数
     static StageManager* m_Instance;
 
-    //メンバー変数：JSONから読み込んだ初期配置データの格納リスト
-    std::vector<GameObject> m_Objects;     // 読み込んだ地形オブジェクト（床・壁）データの配列
-    std::vector<EnemyObject> m_Enemies;    // 読み込んだエネミーオブジェクト（経路データ付き）データの配列
+    // JSONから読み込んだ初期配置データ
+    std::vector<GameObject> m_Objects;
+    std::vector<EnemyObject> m_Enemies;
+    std::vector<GimmickObject> m_Gimmicks;
+    std::vector<EventTriggerObject> m_EventTriggers;
 };

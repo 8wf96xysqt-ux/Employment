@@ -11,7 +11,10 @@
 EnemyManager* EnemyManager::m_Instance = nullptr;
 
 EnemyManager::EnemyManager() {}
-EnemyManager::~EnemyManager() { Fin(); }
+EnemyManager::~EnemyManager() 
+{ 
+    Fin(); 
+}
 
 void EnemyManager::Init() {}
 
@@ -90,10 +93,7 @@ void EnemyManager::CheckPlayerAttack(Player* player)
         if (!enemyAABB) continue;
         if (player->CheckAttackHit(enemyAABB)) { enemy->TakeDamage(1); }
     }
-    m_Enemies.erase(
-        std::remove_if(
-            m_Enemies.begin(),
-            m_Enemies.end(),
+    m_Enemies.erase(std::remove_if(m_Enemies.begin(),m_Enemies.end(),
             [](const std::unique_ptr<EnemyBase>& enemy)
             {
                 if (!enemy) return true;

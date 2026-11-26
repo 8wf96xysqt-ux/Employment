@@ -1,7 +1,9 @@
+#include "PlayerDataManager.h"
 #include <fstream>
 #include <sstream>
 #include <string>
-#include "PlayerDataManager.h"
+#include <Windows.h>
+#include <exception>
 
 PlayerDataManager* PlayerDataManager::m_Instance = nullptr;
 
@@ -19,14 +21,20 @@ void PlayerDataManager::Load()
 
     if (!file.is_open())
     {
+        OutputDebugStringA("Error: Failed to load PlayerParameter.csv.\n");
         return;
     }
 
     std::string line;
+    int lineNumber = 1;
+
+    // ヘッダー行を読み飛ばす
     std::getline(file, line);
 
     while (std::getline(file, line))
     {
+        lineNumber++;
+
         if (line.empty())
         {
             continue;
@@ -36,13 +44,23 @@ void PlayerDataManager::Load()
         std::string name;
         std::string value;
 
+        // パラメータ名の取得
         if (!std::getline(ss, name, ','))
         {
+            OutputDebugStringA(
+                ("Error: Parameter name is missing. Line: "
+                    + std::to_string(lineNumber) + "\n").c_str()
+            );
             continue;
         }
 
+        // パラメータ値の取得
         if (!std::getline(ss, value, ','))
         {
+            OutputDebugStringA(
+                ("Error: Parameter value is missing. Name: " + name
+                    + " Line: " + std::to_string(lineNumber) + "\n").c_str()
+            );
             continue;
         }
 
@@ -84,6 +102,8 @@ void PlayerDataManager::Load()
                 m_PlayerData.hoverTime = data;
             else if (name == "HoverMoveSpeed")
                 m_PlayerData.hoverMoveSpeed = data;
+            else if (name == "MaxHp")
+                m_PlayerData.maxHP = data;
             else if (name == "Scale")
                 m_PlayerData.scale = data;
             else if (name == "AABBSizeX")
@@ -116,9 +136,21 @@ void PlayerDataManager::Load()
                 m_PlayerData.animSpeedWalk = data;
             else if (name == "AnimSpeedRolling")
                 m_PlayerData.animSpeedRolling = data;
+            else
+            {
+                OutputDebugStringA(
+                    ("Warning: Unknown parameter name. Name: " + name
+                        + " Line: " + std::to_string(lineNumber) + "\n").c_str()
+                );
+            }
         }
-        catch (const std::exception&)
+        catch (const std::exception& e)
         {
+            OutputDebugStringA(
+                ("Error: Failed to load parameter. Name: " + name
+                    + " Line: " + std::to_string(lineNumber)
+                    + " Reason: " + e.what() + "\n").c_str()
+            );
             continue;
         }
     }

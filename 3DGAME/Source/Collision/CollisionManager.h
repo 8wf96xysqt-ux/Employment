@@ -3,8 +3,9 @@
 class CollisionAABB;
 class CollisionSphere;
 class CollisionOBB;
+class CollisionCylinder;
 
-#define COLLISION_MAX 20000
+#define COLLISION_MAX 50000
 
 class CollisionManager
 {
@@ -38,6 +39,10 @@ public:
 	CollisionOBB* CreateOBB();
 	//OBBを削除
 	void DeleteOBB(CollisionOBB* targetOBB);
+	// Cylinderを生成
+	CollisionCylinder* CreateCylinder();
+	// Cylinderを削除
+	void DeleteCylinder(CollisionCylinder* targetCylinder);
 public:
 	// 当たり判定のチェック
 	void CheckCollision();
@@ -50,5 +55,6 @@ private:
 	CollisionAABB* m_AABB[COLLISION_MAX];
 	CollisionSphere* m_Sphere[COLLISION_MAX];
 	CollisionOBB* m_OBB[COLLISION_MAX];
+	CollisionCylinder* m_Cylinder[COLLISION_MAX];
 	
 };

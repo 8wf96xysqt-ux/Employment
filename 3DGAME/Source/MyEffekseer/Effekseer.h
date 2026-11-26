@@ -22,6 +22,9 @@ public:
 
 	void Reset();
 
+	// ビームの長さを倍率で変更
+	void SetBeamLengthRatio(float ratio);
+
 	// 必要なアクセサ
 	bool IsActive() const { return m_Active; }
 

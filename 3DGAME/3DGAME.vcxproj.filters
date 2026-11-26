@@ -106,6 +106,42 @@
     <Filter Include="Source\GameTime">
       <UniqueIdentifier>{fa6c25fb-6bc6-4143-bcc5-ab37e249e169}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Movement">
+      <UniqueIdentifier>{46cce1c3-fc4a-4acf-a7e5-c9b1eee83cf1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Random">
+      <UniqueIdentifier>{5bccd73c-9470-4294-a41f-b41d01ad8e40}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Timer">
+      <UniqueIdentifier>{3d1781b5-be68-46b7-bf54-60948902bfbf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Gimmick">
+      <UniqueIdentifier>{bb3e9866-f568-47a2-83f7-665e9b2bcc4a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Gimmick\BounceFloor">
+      <UniqueIdentifier>{3e106f08-3c55-409e-ada4-0e059de8d2e2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Gimmick\MovingFloor">
+      <UniqueIdentifier>{067b2a29-0d0b-4582-9f26-d757fe650662}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Gimmick\RotatingFloor">
+      <UniqueIdentifier>{4bdac180-a17a-4359-ad31-9b202b368647}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\StageObject\HalfBlock">
+      <UniqueIdentifier>{077c62bf-1047-4029-813f-1ad9e2dcaf46}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\StageObject\ReSpawnPoint">
+      <UniqueIdentifier>{257c1e2c-a658-485a-b76f-b7e8b69e0521}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Gimmick\RotatingCrossFloor">
+      <UniqueIdentifier>{2f2ddf2c-5774-482e-9f3c-642dbce78c3e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Gimmick\DamageFloor">
+      <UniqueIdentifier>{8411fd3e-9b75-4a82-bd25-c13939dd3a32}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source\Gimmick\SpikeTrapCenter">
+      <UniqueIdentifier>{c57b4a55-4d66-48b3-9a6a-c01cf49ddb7d}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\Main.cpp">
@@ -299,6 +335,66 @@
     </ClCompile>
     <ClCompile Include="Source\GameTime\GameTime.cpp">
       <Filter>Source\GameTime</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Attack\AttackCombo.cpp">
+      <Filter>Source\Attack</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Movement\PlayerAirMovement.cpp">
+      <Filter>Source\Movement</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Movement\PlayerGroundMovement.cpp">
+      <Filter>Source\Movement</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Attack\PlayerHoverBeam.cpp">
+      <Filter>Source\Attack</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Random\Random.cpp">
+      <Filter>Source\Random</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Timer\Timer.cpp">
+      <Filter>Source\Timer</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Movement\CameraMoveDirection.cpp">
+      <Filter>Source\Movement</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Gimmick\GimmickBase.cpp">
+      <Filter>Source\Gimmick</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Gimmick\GimmickManager.cpp">
+      <Filter>Source\Gimmick</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Gimmick\BounceFloor\BounceFloor.cpp">
+      <Filter>Source\Gimmick\BounceFloor</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Gimmick\MovingFloor\MovingFloor.cpp">
+      <Filter>Source\Gimmick\MovingFloor</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Gimmick\RotatingFloor\RotatingFloor.cpp">
+      <Filter>Source\Gimmick\RotatingFloor</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Collision\CollisionCylinder.cpp">
+      <Filter>Source\Collision</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\EnemyAI\BuildTree\SpikeEnemyTree.cpp">
+      <Filter>Source\EnemyAI\BuildTree</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Enemy\SpikeEnemy.cpp">
+      <Filter>Source\Enemy</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\StageObject\HalfBlock\HalfBlock.cpp">
+      <Filter>Source\StageObject\HalfBlock</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\StageObject\ReSpawnPoint\ReSpawnPoint.cpp">
+      <Filter>Source\StageObject\ReSpawnPoint</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Gimmick\RotatingCrossFloor\RotatingCrossFloor.cpp">
+      <Filter>Source\Gimmick\RotatingCrossFloor</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Gimmick\DamageFloor\DamageFloor.cpp">
+      <Filter>Source\Gimmick\DamageFloor</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Gimmick\SpikeTrapCenter\SpikeTrapCenter.cpp">
+      <Filter>Source\Gimmick\SpikeTrapCenter</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -544,6 +640,75 @@
     </ClInclude>
     <ClInclude Include="Source\GameTime\GameTime.h">
       <Filter>Source\GameTime</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Attack\AttackCombo.h">
+      <Filter>Source\Attack</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Movement\PlayerAirMovement.h">
+      <Filter>Source\Movement</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Movement\PlayerGroundMovement.h">
+      <Filter>Source\Movement</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Attack\PlayerHoverBeam.h">
+      <Filter>Source\Attack</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Random\Random.h">
+      <Filter>Source\Random</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Timer\Timer.h">
+      <Filter>Source\Timer</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Movement\CameraMoveDirection.h">
+      <Filter>Source\Movement</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Gimmick\GimmickBase.h">
+      <Filter>Source\Gimmick</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Gimmick\GimmickManager.h">
+      <Filter>Source\Gimmick</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Gimmick\BounceFloor\BounceFloor.h">
+      <Filter>Source\Gimmick\BounceFloor</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Gimmick\MovingFloor\MovingFloor.h">
+      <Filter>Source\Gimmick\MovingFloor</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Gimmick\RotatingFloor\RotatingFloor.h">
+      <Filter>Source\Gimmick\RotatingFloor</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Collision\CollisionCylinder.h">
+      <Filter>Source\Collision</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Animation\SpikeEnemyAnimParam.h">
+      <Filter>Source\Animation</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\EnemyAI\BuildTree\SpikeEnemyTree.h">
+      <Filter>Source\EnemyAI\BuildTree</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Enemy\SpikeEnemy.h">
+      <Filter>Source\Enemy</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\StageObject\HalfBlock\HalfBlockParameter.h">
+      <Filter>Source\StageObject\HalfBlock</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\StageObject\HalfBlock\HalfBlock.h">
+      <Filter>Source\StageObject\HalfBlock</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\StageObject\ReSpawnPoint\ReSpawnPoint.h">
+      <Filter>Source\StageObject\ReSpawnPoint</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\StageObject\ReSpawnPoint\ReSpawnPointParameter.h">
+      <Filter>Source\StageObject\ReSpawnPoint</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Gimmick\RotatingCrossFloor\RotatingCrossFloor.h">
+      <Filter>Source\Gimmick\RotatingCrossFloor</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Gimmick\DamageFloor\DamageFloor.h">
+      <Filter>Source\Gimmick\DamageFloor</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Gimmick\SpikeTrapCenter\SpikeTrapCenter.h">
+      <Filter>Source\Gimmick\SpikeTrapCenter</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

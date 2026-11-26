@@ -5,7 +5,6 @@
     {
     public:
         PlayerStateDead();
-        ~PlayerStateDead() {}
 
         void Enter(Player* player) override;
         void Update() override;

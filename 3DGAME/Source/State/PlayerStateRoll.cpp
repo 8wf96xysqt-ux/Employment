@@ -8,9 +8,7 @@
 #include <cmath>
 
 PlayerStateRoll::PlayerStateRoll()
-    : m_RollTime(0.0f)
-    , m_RollTimeMax(0.0f)
-    , m_RollDir(VGet(0.0f, 0.0f, 0.0f))
+    : m_RollDir(VGet(0.0f, 0.0f, 0.0f))
     , m_PlayerData(nullptr)
 {
 }
@@ -21,12 +19,11 @@ void PlayerStateRoll::Enter(Player* player)
 
     m_PlayerData = PlayerDataManager::GetInstance()->GetParameter();
 
-    // ローリング時間
-    m_RollTime = m_PlayerData->rollTime;
-    m_RollTimeMax = m_PlayerData->rollTime;
+    // ローリング時間を開始
+    m_RollTimer.Start(m_PlayerData->rollTime);
 
     // 無敵開始
-    m_pPlayer->StartInvincible(m_RollTimeMax);
+    m_pPlayer->StartInvincible(m_PlayerData->rollTime);
 
     // 攻撃キャンセル
     m_pPlayer->GetAttackComponent()->EndAttack();
@@ -39,17 +36,13 @@ void PlayerStateRoll::Enter(Player* player)
     m_RollDir.z = cosf(rot.y);
 
     // ローリングアニメーション
-    m_pPlayer->PlayAnimation(
-        PLAYER_ANIMATION_ROLLING,
-        false,
-        m_PlayerData->animSpeedRolling
-    );
+    m_pPlayer->PlayAnimation(PLAYER_ANIMATION_ROLLING,false,m_PlayerData->animSpeedRolling);
 }
 
 void PlayerStateRoll::Update()
 {
-    // ローリング時間を減らす
-    m_RollTime -= FPSSystem::GetDeltaTime();
+    // ローリング時間を更新
+    m_RollTimer.Update(FPSSystem::GetDeltaTime());
 
     // ローリング移動
     VECTOR move = m_pPlayer->GetMove();
@@ -60,7 +53,7 @@ void PlayerStateRoll::Update()
     m_pPlayer->SetMove(move);
 
     // ローリング終了
-    if (m_RollTime <= 0.0f)
+    if (m_RollTimer.IsFinished())
     {
         ChangeState(std::make_unique<PlayerStateIdle>());
         return;

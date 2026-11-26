@@ -5,8 +5,11 @@
 
 class EffekseerEffect;
 
-#define EFFEKSEER_MAX_PARTICLE 2000
-#define EFFEKSEER_EFFECT_MAX 1000
+// エフェクトの最大パーティクル数
+constexpr int EFFEKSEER_MAX_PARTICLE = 2000;
+
+// 同時に再生できるエフェクト数
+constexpr int EFFEKSEER_EFFECT_MAX = 10;
 
 enum EffekseerEffectType
 {

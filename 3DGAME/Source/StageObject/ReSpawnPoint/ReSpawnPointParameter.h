@@ -1,0 +1,5 @@
+enum ReSpawnPointID
+{
+	RESPAWN_POINT_MODEL_00,//リスポーン地点のモデル
+	RESPAWN_POINT_MODEL_MAX
+};

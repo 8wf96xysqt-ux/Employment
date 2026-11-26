@@ -19,10 +19,22 @@ void StageObject::Start()
 }
 void StageObject::Load(const char* fileName)
 {
+	if (m_Handle != -1)
+	{
+		MV1DeleteModel(m_Handle);
+		m_Handle = -1;
+	}
+
 	m_Handle = MV1LoadModel(fileName);
 }
 void StageObject::Update()
 {
+
+	if (m_Handle == -1)
+	{
+		return;
+	}
+
 	MV1SetPosition(m_Handle, m_Pos);
 	MV1SetRotationXYZ(m_Handle, m_Rot);
 	MV1SetScale(m_Handle, m_Scale);
@@ -32,6 +44,12 @@ void StageObject::Update()
 }
 void StageObject::Draw()
 {
+
+	if (m_Handle == -1)
+	{
+		return;
+	}
+
 	bool isTransparent = m_Alpha < 255.5f;
 
 	if (isTransparent)
@@ -66,5 +84,9 @@ void StageObject::Draw()
 }
 void StageObject::Fin()
 {
-	MV1DeleteModel(m_Handle);
+	if (m_Handle != -1)
+	{
+		MV1DeleteModel(m_Handle);
+		m_Handle = -1;
+	}
 }

@@ -7,7 +7,6 @@ class PlayerStateFall : public PlayerStateBase
 {
 public:
     PlayerStateFall();
-    ~PlayerStateFall() {};
 
     void Enter(Player* player) override;
     void Update() override;

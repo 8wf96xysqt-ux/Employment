@@ -1,43 +1,44 @@
 ﻿#include "Player.h"
-#include "../StageObject/StageObjectManager.h"
+#include "../FPS/FPS.h"
+#include "../Input/Input.h"
+#include "../GameSetting/Color.h"
+#include "../ParameterData/PlayerDataManager.h"
 #include "../Collision/CollisionManager.h"
 #include "../Collision/CollisionAABB.h"
 #include "../StageObject/StageObject.h"
-#include "../GameSetting/GameSetting.h"
 #include "../State/PlayerStateIdle.h"
 #include "../State/PlayerStateDead.h"
-#include "../Camera/CameraManager.h"
-#include "../GameSetting/Color.h"
-#include "../Input/Input.h"
-#include "../MyMath/MyMath.h"
-#include "../FPS/FPS.h"
-#include "../ParameterData/PlayerDataManager.h"
+#include "../Gimmick/GimmickManager.h"
+#include "../Gimmick/MovingFloor/MovingFloor.h"
+#include "../Gimmick/BounceFloor/BounceFloor.h"
+#include "../Gimmick/RotatingFloor/RotatingFloor.h"
+#include "../Gimmick/DamageFloor/DamageFloor.h"
+#include "../Gimmick/SpikeTrapCenter/SpikeTrapCenter.h"
 #include "../Stage/StageManager.h"
+#include "../MyMath/MyMath.h"
+#include <Windows.h>
 
 
-#include <math.h>
+namespace
+{
+    // 落下による即死判定の高さ
+    constexpr float FALL_DEATH_HEIGHT = -5.0f;
+}
 
 // コンストラクタ
 Player::Player()
-
-    : m_PlayerData(nullptr)
-
+    : m_pState(nullptr)
+    , m_PlayerData(nullptr)
+    , m_TargetYawValue(0.0f)
     , m_HasHovered(false)
-
-    // コヨーテタイム & 入力バッファ
-    , m_CoyoteTime(0.0f)
+    , m_CoyoteTimer()
+    , m_JumpBufferTimer()
     , m_CoyoteTimeMax(0.0f)
-    , m_JumpBufferTime(0.0f)
     , m_JumpBufferTimeMax(0.0f)
-
-    , m_TargetYawValue(0)
-
-    , m_pState(nullptr)
-
     , m_RespawnPos(VGet(0.0f, 1.0f, 0.0f))
-    ,m_RespawnRot(VGet(0.0f, 0.0f, 0.0f))
-
+    , m_RespawnRot(VGet(0.0f, 0.0f, 0.0f))
     , m_LastGroundY(0.0f)
+    , m_IsBouncing(false)
 {
 }
 
@@ -54,6 +55,7 @@ void Player::Init()
 
     if (manager == nullptr)
     {
+        OutputDebugStringA("Error: PlayerDataManager is null.\n");
         return;
     }
 
@@ -61,91 +63,244 @@ void Player::Init()
 
     if (m_PlayerData == nullptr)
     {
+        OutputDebugStringA("Error: PlayerData is null.\n");
         return;
     }
 
-    m_AABB = CollisionManager::GetInstance()->CreateAABB();
-    m_AABB->SetTargetPos(&m_Pos);
+    // 当たり判定の生成
+    CollisionManager* collisionManager = CollisionManager::GetInstance();
 
-    m_AABB->SetLocalPos(VGet(m_PlayerData->aabbOffsetX,m_PlayerData->aabbOffsetY,m_PlayerData->aabbOffsetZ));
+    if (collisionManager != nullptr)
+    {
+        m_AABB = collisionManager->CreateAABB();
 
-    m_AABB->SetSize(VGet( m_PlayerData->aabbSizeX, m_PlayerData->aabbSizeY, m_PlayerData->aabbSizeZ));
+        if (m_AABB != nullptr)
+        {
+            m_AABB->SetTargetPos(&m_Pos);
 
+            m_AABB->SetLocalPos(
+                VGet(
+                    m_PlayerData->aabbOffsetX,
+                    m_PlayerData->aabbOffsetY,
+                    m_PlayerData->aabbOffsetZ));
+
+            m_AABB->SetSize(
+                VGet(
+                    m_PlayerData->aabbSizeX,
+                    m_PlayerData->aabbSizeY,
+                    m_PlayerData->aabbSizeZ));
+        }
+        else
+        {
+            OutputDebugStringA("Error: Failed to create Player AABB.\n");
+        }
+    }
+    else
+    {
+        OutputDebugStringA("Error: CollisionManager is null.\n");
+    }
+
+    // 攻撃コンポーネントの初期化
     m_AttackComponent.Init(&m_Pos);
 
-    m_CoyoteTime = 0.0f;
+    // タイマーの最大時間を設定
     m_CoyoteTimeMax = m_PlayerData->coyoteTime;
-
-    m_JumpBufferTime = 0.0f;
     m_JumpBufferTimeMax = m_PlayerData->jumpBufferTime;
+
+    // タイマーを初期化
+    m_CoyoteTimer.Reset();
+    m_JumpBufferTimer.Reset();
 }
 
-// ロード
+// モデルのロード
 void Player::Load()
 {
-    m_Handle = MV1LoadModel("Data/Player/MMP.x");
+    // 二重ロードを防止
+    if (m_Handle != -1)
+    {
+        return;
+    }
+
+    m_Handle = MV1LoadModel("Data/Player/Player1.x");
+
+    if (m_Handle == -1)
+    {
+        OutputDebugStringA("Error: Failed to load model Data/Player/Player1.x\n");
+    }
 }
 
 // 開始
 void Player::Start()
 {
+    // 初期化に失敗している場合は開始しない
+    if (m_PlayerData == nullptr)
+    {
+        OutputDebugStringA("Error: Player is not initialized.\n");
+        return;
+    }
+
+    // 既存ステートがある場合は終了
+    if (m_pState != nullptr)
+    {
+        m_pState->Exit();
+        m_pState.reset();
+    }
 
     // HP初期化
-    m_HP = 3;
-    m_MaxHP = 3;
+    m_MaxHP = m_PlayerData->maxHP;
+    m_HP = m_MaxHP;
     m_IsDead = false;
 
+    // 初期位置・回転
     m_Pos = VGet(0.0f, 1.0f, 0.0f);
     m_Rot = VGet(0.0f, 0.0f, 0.0f);
+    m_PrevPos = m_Pos;
 
     // 初期リスポーン地点を登録
     SetRespawnPoint(m_Pos, m_Rot);
 
-    m_Scale = VGet(m_PlayerData->scale, m_PlayerData->scale,m_PlayerData->scale);
+    // チェックポイントIDを初期化
+    m_CurrentCheckPointID = 0;
 
+    // スケール設定
+    m_Scale = VGet(
+        m_PlayerData->scale,
+        m_PlayerData->scale,
+        m_PlayerData->scale);
+
+    // 移動状態を初期化
     m_Move = VGet(0.0f, 0.0f, 0.0f);
+    m_IsGround = false;
+    m_GroundObject = nullptr;
+    m_HasHovered = false;
+    m_LastGroundY = m_Pos.y;
 
-    m_Animation.Init(m_Handle);
-    m_Animation.Play(PLAYER_ANIMATION_IDLE, true,m_PlayerData->animSpeedIdle);
+    // タイマーを初期化
+    m_CoyoteTimer.Reset();
+    m_JumpBufferTimer.Reset();
 
+    // リスポーン通知を初期化
+    m_HasRespawned = false;
+
+    // モデルがロードされている場合のみアニメーションを初期化
+    if (m_Handle != -1)
+    {
+        m_Animation.Init(m_Handle);
+
+        m_Animation.Play(PLAYER_ANIMATION_IDLE, true, m_PlayerData->animSpeedIdle);
+    }
+
+    // 初期ステートを設定
     m_pState = std::make_unique<PlayerStateIdle>();
     m_pState->Enter(this);
 }
 
+// フレーム開始時の更新
 void Player::Step()
 {
+#ifdef _DEBUG
+    // デバッグ用ワープ入力
+    static const int debugKeys[9] =
+    {
+        KEY_INPUT_1,
+        KEY_INPUT_2,
+        KEY_INPUT_3,
+        KEY_INPUT_4,
+        KEY_INPUT_5,
+        KEY_INPUT_6,
+        KEY_INPUT_7,
+        KEY_INPUT_8,
+        KEY_INPUT_9
+    };
+
+    // 前回のキー入力状態
+    static bool prevKeyStates[9] = {};
+
+    StageManager* stageManager = StageManager::GetInstance();
+
+    if (stageManager != nullptr)
+    {
+        const std::vector<EventTriggerObject>& triggers =
+            stageManager->GetEventTriggers();
+
+        for (int i = 0; i < 9; i++)
+        {
+            bool isKeyDown = CheckHitKey(debugKeys[i]) != 0;
+
+            // キーを押した瞬間だけ処理
+            if (isKeyDown && !prevKeyStates[i])
+            {
+                int eventID = i + 1;
+
+                for (const EventTriggerObject& trigger : triggers)
+                {
+                    // チェックポイント以外は無視
+                    if (trigger.type != CHECK_POINT)
+                    {
+                        continue;
+                    }
+
+                    // eventIDが一致するチェックポイントを検索
+                    if (trigger.id != eventID)
+                    {
+                        continue;
+                    }
+
+                    // リスポーン地点を更新
+                    SetRespawnPoint(trigger.pos, trigger.rot);
+
+                    // チェックポイントIDも更新
+                    m_CurrentCheckPointID = trigger.checkPointID;
+
+                    // 指定地点へ移動
+                    Respawn();
+
+                    OutputDebugStringA("Debug Respawn!\n");
+
+                    break;
+                }
+            }
+
+            prevKeyStates[i] = isKeyDown;
+        }
+    }
+#endif
 
     if (IsDead())
     {
         return;
     }
-     // Y座標が-5以下になったら死亡ステートへ遷移
-    if (m_Pos.y <= -5.0f)
+
+    // 落下による即死判定
+    if (m_Pos.y <= FALL_DEATH_HEIGHT)
     {
-        TakeDamage(m_HP);
+        Kill();
         return;
     }
 
     // 前フレームの位置を保存
     m_PrevPos = m_Pos;
 
-    // ジャンプ入力をバッファに保存
+    // 既存の入力バッファを更新してから新しい入力を登録
+    UpdateJumpBuffer();
+
     if (Input::IsTriggerJump())
     {
         SetJumpBuffer();
     }
 
-    UpdateJumpBuffer();
-
     // 重力・無敵時間を更新
     m_Gravity.Update(m_Move.y);
     UpdateInvincible();
+
+    // チェックポイント判定
+    CheckCheckPoints();
 }
 
-
+// ステート・モデル更新
 void Player::Update()
 {
-    if (!m_pState)
+    if (m_pState == nullptr)
     {
         return;
     }
@@ -154,7 +309,7 @@ void Player::Update()
     std::unique_ptr<PlayerStateBase> nextState =
         m_pState->TakeNextState();
 
-    if (nextState)
+    if (nextState != nullptr)
     {
         m_pState->Exit();
 
@@ -163,22 +318,24 @@ void Player::Update()
         m_pState->Enter(this);
     }
 
-    // Stateの更新
+    // ステート更新
     m_pState->Update();
 
-    // モデル・アニメーションの更新
-    MV1SetPosition(m_Handle, m_Pos);
-    MV1SetRotationXYZ(m_Handle, m_Rot);
-    MV1SetScale(m_Handle, m_Scale);
-    m_Animation.Update();
+    // モデルがない場合は描画関連の更新を行わない
+    if (m_Handle != -1)
+    {
+        MV1SetPosition(m_Handle, m_Pos);
+        MV1SetRotationXYZ(m_Handle, m_Rot);
+        MV1SetScale(m_Handle, m_Scale);
+
+        m_Animation.Update();
+    }
 
     // 攻撃判定の更新
-    m_AttackComponent.Update(
-        m_Animation.GetNowTime(),
-        m_Rot.y);
+    m_AttackComponent.Update(m_Animation.GetNowTime(), m_Rot.y);
 }
 
-
+// ステート名取得
 const char* Player::GetStateTypeName() const
 {
     if (m_pState == nullptr)
@@ -192,58 +349,87 @@ const char* Player::GetStateTypeName() const
 // 描画
 void Player::Draw()
 {
-    // モデル描画
+    if (m_Handle == -1)
+    {
+        return;
+    }
+
     MV1DrawModel(m_Handle);
 }
 
+// デバッグ描画
 void Player::DrawDebug()
 {
 #ifdef _DEBUG
 
-    // デバッグ文字はZバッファの影響を受けないようにする
     SetUseZBuffer3D(FALSE);
 
-    DrawFormatString(0, 0, Color::White(),
+    DrawFormatString(
+        0, 0, Color::White(),
         "座標[%.2f, %.2f, %.2f]",
         m_Pos.x, m_Pos.y, m_Pos.z);
 
-    DrawFormatString(0, 20, Color::White(),
+    DrawFormatString(
+        0, 20, Color::White(),
         "回転[%.2f, %.2f, %.2f]",
         m_Rot.x, m_Rot.y, m_Rot.z);
 
-    DrawFormatString(0, 40, Color::Red(),
+    DrawFormatString(
+        0, 40, Color::Red(),
         "State : %s",
         GetStateTypeName());
 
-    DrawFormatString(0, 60, Color::White(),
+    DrawFormatString(
+        0, 60, Color::White(),
         "IsGround : %s",
         IsGround() ? "TRUE" : "FALSE");
 
-    DrawFormatString(0, 80, Color::White(),
+    DrawFormatString(
+        0, 80, Color::White(),
         "VelocityY : %.3f",
         m_Move.y);
 
-    DrawFormatString(0, 100, Color::White(),
+    DrawFormatString(
+        0, 100, Color::White(),
         "HasHovered : %s",
         HasHovered() ? "TRUE" : "FALSE");
 
-    DrawFormatString(0, 120, Color::White(),
+    DrawFormatString(
+        0, 120, Color::White(),
         "HasAirAttacked : %s",
-        m_AttackComponent.HasAirAttacked() ? "TRUE" : "FALSE");
+        m_AttackComponent.HasAirAttacked()
+        ? "TRUE" : "FALSE");
 
-    DrawFormatString(0, 140, Color::White(),
+    DrawFormatString(
+        0, 140, Color::White(),
         "CoyoteTime : %.3f",
         GetCoyoteTime());
 
-    DrawFormatString(0, 220, Color::White(),
-        "InvincibleTime : %.3f",
-        m_InvincibleTime);
+    DrawFormatString(
+        0, 160, Color::White(),
+        "JumpBufferTime : %.3f",
+        m_JumpBufferTimer.GetRemainingTime());
 
-    DrawFormatString(0, 240, Color::White(),
+    DrawFormatString(
+        0, 180, Color::White(),
+        "CoyoteTimeMax : %.3f",
+        m_CoyoteTimeMax);
+
+    DrawFormatString(
+        0, 200, Color::White(),
+        "InvincibleTime : %.3f",
+        m_InvincibleTimer.GetRemainingTime());
+
+    DrawFormatString(
+        0, 220, Color::White(),
         "DeltaTime : %.4f",
         FPSSystem::GetDeltaTime());
 
-    // Zバッファを元に戻す
+    DrawFormatString(
+        0, 240, Color::White(),
+        "HP : %d / %d",
+        GetHP(), GetMaxHP());
+
     SetUseZBuffer3D(TRUE);
 
 #endif
@@ -252,15 +438,21 @@ void Player::DrawDebug()
 // 終了
 void Player::Fin()
 {
-    if (m_pState)
+    if (m_pState != nullptr)
     {
         m_pState->Exit();
         m_pState.reset();
     }
 
-    if (m_AABB)
+    if (m_AABB != nullptr)
     {
-        CollisionManager::GetInstance()->DeleteAABB(m_AABB);
+        CollisionManager* collisionManager = CollisionManager::GetInstance();
+
+        if (collisionManager != nullptr)
+        {
+            collisionManager->DeleteAABB(m_AABB);
+        }
+
         m_AABB = nullptr;
     }
 
@@ -271,95 +463,49 @@ void Player::Fin()
         MV1DeleteModel(m_Handle);
         m_Handle = -1;
     }
-}
 
-float Player::RotCap(float rot)
-{
-    while (rot < 0.0f)
-    {
-        rot += DX_TWO_PI_F;
-    }
-
-    while (rot >= DX_TWO_PI_F)
-    {
-        rot -= DX_TWO_PI_F;
-    }
-
-    return rot;
+    m_CoyoteTimer.Reset();
+    m_JumpBufferTimer.Reset();
 }
 
 // 方向回転
 void Player::DirectionRot()
 {
-    RotateToward(m_TargetYawValue,m_PlayerData->rotationSpeed);
-}
-
-// プレイヤーを移動させる
-bool Player::UpdateMove(float speed)
-{
-    VECTOR move = GetCameraMoveInput();
-
-    float inputLength = MyMath::VecLong(move);
-
-    if (inputLength <= m_PlayerData->moveInputThreshold)
+    if (m_PlayerData == nullptr)
     {
-        m_Move.x = 0.0f;
-        m_Move.z = 0.0f;
-        return false;
+        return;
     }
 
-    move = MyMath::VecNormalize(move);
-
-    float moveSpeed = speed * inputLength;
-
-    m_Move.x = move.x * moveSpeed;
-    m_Move.z = move.z * moveSpeed;
-
-    m_TargetYawValue = atan2f(move.x, move.z);
-    DirectionRot();
-
-    return true;
+    RotateToward(m_TargetYawValue, m_PlayerData->rotationSpeed);
 }
 
-// カメラ基準の移動方向を取得する
-VECTOR Player::GetCameraMoveInput()
-{
-    float camYaw = CameraManager::GetInstance()->GetCamera()->GetYaw();
-
-    VECTOR camForward = MyMath::VecForwardZX(camYaw);
-
-    VECTOR camRight;
-
-    camRight.x = camForward.z;
-    camRight.y = 0.0f;
-    camRight.z = -camForward.x;
-
-    VECTOR move = VGet(0, 0, 0);
-
-    VECTOR input = Input::GetMove();
-
-    move = MyMath::VecAdd(move, MyMath::VecScale(camRight, input.x));
-
-    move = MyMath::VecAdd(move, MyMath::VecScale(camForward, input.z));
-
-    return move;
-}
-
-
-// プレイヤーのダメージ処理
+// ダメージ処理
 void Player::TakeDamage(int damage)
 {
-    // 死亡中・無敵中・不正なダメージは無視
     if (IsDead() || IsInvincible() || damage <= 0)
     {
         return;
     }
 
-    // HP減少と死亡判定
     CharacterBase::TakeDamage(damage);
 
-    // HPが0になったら死亡ステートへ遷移
     if (IsDead() && m_pState != nullptr)
+    {
+        m_pState->ChangeState(std::make_unique<PlayerStateDead>());
+    }
+}
+
+// 即死処理
+void Player::Kill()
+{
+    if (IsDead())
+    {
+        return;
+    }
+
+    CharacterBase::TakeDamage(m_HP);
+
+    if (m_pState != nullptr)
     {
         m_pState->ChangeState(std::make_unique<PlayerStateDead>());
     }
@@ -377,84 +523,291 @@ VECTOR Player::GetRespawnPoint() const
 {
     return m_RespawnPos;
 }
+
+// チェックポイント判定
+void Player::CheckCheckPoints()
+{
+    StageManager* stageManager = StageManager::GetInstance();
+    if (stageManager == nullptr) return;
+
+    const std::vector<EventTriggerObject>& triggers =
+        stageManager->GetEventTriggers();
+
+    // イベントトリガーが読み込まれているか確認
+    if (triggers.empty())
+    {
+        static bool isEmptyMessageDisplayed = false;
+
+        if (!isEmptyMessageDisplayed)
+        {
+            OutputDebugStringA("EventTrigger is Empty!\n");
+            isEmptyMessageDisplayed = true;
+        }
+
+        return;
+    }
+
+    // 最初の1回だけトリガー情報を出力
+    static bool isDebugDisplayed = false;
+
+    if (!isDebugDisplayed)
+    {
+        char debug[256];
+
+        sprintf_s(debug, "EventTrigger Count: %d\n", (int)triggers.size());
+        OutputDebugStringA(debug);
+
+        for (const EventTriggerObject& trigger : triggers)
+        {
+            sprintf_s(
+                debug,
+                "ID: %d Type: %d CheckPointID: %d Range: %.2f Pos: %.2f, %.2f, %.2f\n",
+                trigger.id,
+                trigger.type,
+                trigger.checkPointID,
+                trigger.range,
+                trigger.pos.x,
+                trigger.pos.y,
+                trigger.pos.z
+            );
+
+            OutputDebugStringA(debug);
+        }
+
+        isDebugDisplayed = true;
+    }
+
+    for (const EventTriggerObject& trigger : triggers)
+    {
+        if (trigger.type != CHECK_POINT) continue;
+
+        float distance = MyMath::VecDistance(m_Pos, trigger.pos);
+
+        if (distance <= trigger.range)
+        {
+            SetCheckPoint(trigger.checkPointID, trigger.pos, trigger.rot);
+        }
+    }
+}
+
+// チェックポイントの更新
+void Player::SetCheckPoint(int id, VECTOR pos, VECTOR rot)
+{
+    // 既に到達したチェックポイント以下なら更新しない
+    if (id <= m_CurrentCheckPointID)
+    {
+        return;
+    }
+
+    // 現在のチェックポイントIDを更新
+    m_CurrentCheckPointID = id;
+
+    // リスポーン地点を更新
+    SetRespawnPoint(pos, rot);
+
+    OutputDebugStringA("CheckPoint Updated!\n");
+}
+
+// 移動状態のリセット
+void Player::ResetMovementState()
+{
+    m_Move = VGet(0.0f, 0.0f, 0.0f);
+
+    m_IsGround = false;
+    m_GroundObject = nullptr;
+    m_HasHovered = false;
+
+    m_CoyoteTimer.Reset();
+    m_JumpBufferTimer.Reset();
+
+    ResetGravity();
+
+    m_AttackComponent.SetHasAirAttacked(false);
+}
+
+// リスポーン
 void Player::Respawn()
 {
-    // 登録済みのリスポーン地点へ移動
+    if (m_PlayerData == nullptr)
+    {
+        return;
+    }
+
+    // 登録地点へ移動
     m_Pos = m_RespawnPos;
     m_Rot = m_RespawnRot;
     m_PrevPos = m_Pos;
 
-    // 移動を停止
-    m_Move = VGet(0.0f, 0.0f, 0.0f);
+    // 移動関連の状態を初期化
+    ResetMovementState();
+
+    m_LastGroundY = m_Pos.y;
 
     // HPを全回復
     m_HP = m_MaxHP;
     m_IsDead = false;
+    m_IsBouncing = false;
 
     // 無敵状態を解除
     EndInvincible();
 
-    // 重力を再開
-    ResetGravity();
-
-    // 地上・ジャンプ関連の状態を初期化
-    m_IsGround = false;
-    m_HasHovered = false;
-    m_CoyoteTime = 0.0f;
-    m_JumpBufferTime = 0.0f;
+    // 復活通知
+    m_HasRespawned = true;
 
     // 待機ステートへ遷移
     if (m_pState != nullptr)
     {
         m_pState->ChangeState(std::make_unique<PlayerStateIdle>());
     }
-
-    // 敵を初期配置から再生成
-    StageManager::GetInstance()->ResetEnemies();
-
 }
 
+// 接地状態の更新
+void Player::UpdateGroundState(bool wasGround)
+{
+    if (m_IsGround)
+    {
+        // 接地中はコヨーテタイムを終了
+        m_CoyoteTimer.Reset();
+
+        // 着地後に空中攻撃を再使用可能にする
+        m_AttackComponent.SetHasAirAttacked(false);
+
+        m_LastGroundY = m_Pos.y;
+
+        // 上方向に跳ねていない通常着地の場合だけ解除
+        if (!m_IsBouncing || m_Move.y <= 0.0f)
+        {
+            m_IsBouncing = false;
+        }
+
+        return;
+    }
+
+    if (wasGround)
+    {
+        // 地面から離れた瞬間にタイマー開始
+        m_CoyoteTimer.Start(m_CoyoteTimeMax);
+    }
+    else
+    {
+        // 空中にいる間だけ時間を進める
+        m_CoyoteTimer.Update(FPSSystem::GetDeltaTime());
+    }
+}
+
+// ステージとの当たり判定
 void Player::CheckHitStageObjects(const std::vector<StageObject*>& objects)
 {
-	m_Pos.x += m_Move.x * TARGET_FPS * FPSSystem::GetDeltaTime();
+    const bool wasGround = m_IsGround;
 
-    // 共通処理に委譲（OnLand/OnLeaveGround は自動で呼ばれる）
-    ResolveStageCollisions(objects, FPSSystem::GetDeltaTime());
+    // ギミックによる移動を反映
+    ApplyGimmickMovement();
+
+    // 衝突解決
+    ResolveStageCollisions(objects);
+
+    // バウンス床に着地した瞬間
+    if (m_IsGround && !wasGround && m_Move.y <= 0.0f)
+    {
+        BounceFloor* bounceFloor =
+            dynamic_cast<BounceFloor*>(m_GroundObject);
+
+        if (bounceFloor != nullptr)
+        {
+            m_Move.y = bounceFloor->GetBouncePower();
+
+            m_IsGround = false;
+            m_GroundObject = nullptr;
+
+            // バウンス状態にする
+            m_IsBouncing = true;
+        }
+    }
+
+    // ダメージ床に着地した瞬間
+    if (m_IsGround && !wasGround && m_Move.y <= 0.0f)
+    {
+        DamageFloor* damageFloor = dynamic_cast<DamageFloor*>(m_GroundObject);
+
+        if (damageFloor != nullptr)
+        {
+            TakeDamage(damageFloor->GetDamage());
+
+            if (!IsDead())
+            {
+                m_Move.y = damageFloor->GetBouncePower();
+
+                m_IsGround = false;
+                m_GroundObject = nullptr;
+
+                m_IsBouncing = true;
+            }
+        }
+    }
+
+    // SpikeTrapCenterとの接触判定
+    for (StageObject* obj : m_HitStageObjects)
+    {
+        SpikeTrapCenter* spikeTrap = dynamic_cast<SpikeTrapCenter*>(obj);
+
+        if (spikeTrap == nullptr)
+        {
+            continue;
+        }
+
+        TakeDamage(spikeTrap->GetDamage());
+    }
+
+    // 接地状態に応じた処理
+    UpdateGroundState(wasGround);
 }
 
-// ステージ当たり判定
-void Player::OnLand()
+void Player::ApplyGimmickMovement()
 {
-    // 着地したのでコヨーテタイム終了
-    m_CoyoteTime = 0.0f;
+    if (!m_IsGround || m_Move.y > 0.0f)
+    {
+        return;
+    }
 
-    m_AttackComponent.SetHasAirAttacked(false);
+    // 移動床の追従
+    MovingFloor* movingFloor = dynamic_cast<MovingFloor*>(m_GroundObject);
 
-    m_LastGroundY = m_Pos.y;
+    if (movingFloor != nullptr)
+    {
+        const VECTOR delta = movingFloor->GetDelta();
+
+        m_Pos = VAdd(m_Pos, delta);
+        m_PrevPos = VAdd(m_PrevPos, delta);
+
+        return;
+    }
+
+    // 回転床の追従
+    RotatingFloor* rotatingFloor = dynamic_cast<RotatingFloor*>(m_GroundObject);
+
+    if (rotatingFloor != nullptr)
+    {
+        m_Pos = rotatingFloor->ApplyRotation(m_Pos);
+        m_PrevPos = rotatingFloor->ApplyRotation(m_PrevPos);
+    }
 }
 
-void Player::OnLeaveGround()
-{
-    // 地面を離れた瞬間の処理（コヨーテ開始）
-    m_CoyoteTime = m_CoyoteTimeMax;
-}
-
-
+// 攻撃判定
 bool Player::CheckAttackHit(CollisionAABB* target)
 {
-    if (!target)
+    if (target == nullptr)
     {
         return false;
     }
 
-    // パンチ
+    // パンチ判定
     if (m_AttackComponent.CheckHit(target))
     {
         return true;
     }
 
-    // ホバー
-    if (m_pState)
+    // ステート固有の攻撃判定
+    if (m_pState != nullptr)
     {
         return m_pState->CheckAttackHit(target);
     }
@@ -462,8 +815,13 @@ bool Player::CheckAttackHit(CollisionAABB* target)
     return false;
 }
 
+// ステート種別取得
 PlayerStateType Player::GetStateType() const
 {
+    if (m_pState == nullptr)
+    {
+        return PlayerStateType::IDLE;
+    }
+
     return m_pState->GetStateType();
 }
-

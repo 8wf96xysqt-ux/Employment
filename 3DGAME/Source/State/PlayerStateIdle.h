@@ -7,7 +7,6 @@ class PlayerStateIdle : public PlayerStateBase
 {
 public:
 	PlayerStateIdle();
-	~PlayerStateIdle() {};
 
 	virtual void Enter(Player* player)override;
 

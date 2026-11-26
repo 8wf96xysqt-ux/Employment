@@ -5,10 +5,13 @@
 #include "../Attack/AttackComponent.h"
 #include "../Input/Input.h"
 #include "../ParameterData/AttackDataManager.h"
+#include "PlayerStateMove.h"
+#include "PlayerStateJump.h"
+
+constexpr int MAX_GROUND_ATTACK_COUNT = 3;
 
 PlayerStateGroundAttack::PlayerStateGroundAttack()
     : m_IsRightPunch(true)
-    , m_AttackBuffered(false)
     , m_AttackData(nullptr)
 {
 }
@@ -19,7 +22,7 @@ void PlayerStateGroundAttack::Enter(Player* player)
 
     // 最初は右パンチ
     m_IsRightPunch = true;
-    m_AttackBuffered = false;
+    m_AttackCombo.Start(MAX_GROUND_ATTACK_COUNT);
 
     // Ground1を取得
     m_AttackData = AttackDataManager::GetInstance()->GetAttackData(PlayerAttackType::GROUND_1);
@@ -47,7 +50,7 @@ void PlayerStateGroundAttack::Update()
     // 次の攻撃入力を予約
     if (Input::IsAttack())
     {
-        m_AttackBuffered = true;
+        m_AttackCombo.BufferInput();
     }
 
     float totalTime = player->GetAnimationTotalTime();
@@ -61,9 +64,9 @@ void PlayerStateGroundAttack::Update()
     float rate = player->GetAnimationNowTime() / totalTime;
 
     // 攻撃後半で次のパンチへ
-    if (rate >= m_AttackData->chainRate && m_AttackBuffered)
+    if (m_AttackCombo.CanNextAttack(rate, m_AttackData->chainRate))
     {
-        m_AttackBuffered = false;
+        m_AttackCombo.Next();
 
         // 右 → 左
         m_IsRightPunch = !m_IsRightPunch;
@@ -94,20 +97,35 @@ void PlayerStateGroundAttack::Update()
         ChangeState(std::make_unique<PlayerStateIdle>());
         return;
     }
+
+    // ジャンプ
+    if (player->IsJumpBuffered())
+    {
+        if (player->IsGround() || player->GetCoyoteTime() > 0.0f)
+        {
+            player->ResetJumpBuffer();
+            ChangeState(std::make_unique<PlayerStateJump>());
+            return;
+        }
+    }
+
+    // 移動
+    if (Input::IsMove())
+    {
+        ChangeState(std::make_unique<PlayerStateMove>());
+        return;
+    }
 }
 
 void PlayerStateGroundAttack::Exit()
 {
+    m_AttackCombo.ClearBuffer();
     m_pPlayer->GetAttackComponent()->EndAttack();
 }
 
 void PlayerStateGroundAttack::PlayAttackAnimation()
 {
-    m_pPlayer->PlayAnimation(
-        m_AttackData->animation,
-        false,
-        m_AttackData->animationSpeed
-    );
+    m_pPlayer->PlayAnimation(m_AttackData->animation,false,m_AttackData->animationSpeed);
 
     AttackComponent* attack = m_pPlayer->GetAttackComponent();
 

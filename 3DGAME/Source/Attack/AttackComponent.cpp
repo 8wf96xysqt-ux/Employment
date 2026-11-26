@@ -17,7 +17,7 @@ AttackComponent::~AttackComponent()
 {
 }
 
-void AttackComponent::Init(VECTOR* targetPos)
+void AttackComponent::Init(const VECTOR* targetPos)
 {
     m_AttackOBB = CollisionManager::GetInstance()->CreateOBB();
 

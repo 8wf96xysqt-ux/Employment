@@ -48,10 +48,6 @@ void EffekseerManager::Load()
 	{
 		OutputDebugStringA("BeamHit1 Load Failed\n");
 	}
-	else
-	{
-		OutputDebugStringA("BeamHit1 Load Success\n");
-	}
 }
 
 void EffekseerManager::Start()
@@ -62,22 +58,36 @@ void EffekseerManager::Start()
 
 EffekseerEffect* EffekseerManager::PlayEffect(int type, VECTOR pos)
 {
+	// プールとエフェクトデータが準備されているか確認
+	if (m_Effects == nullptr || m_EffectHandles == nullptr)
+	{
+		return nullptr;
+	}
+
+	// エフェクトの種類が有効か確認
+	if (type < 0 || type >= EFFEKSEER_EFFECT_TYPE_MAX)
+	{
+		return nullptr;
+	}
+
+	// エフェクトデータが正常にロードされているか確認
+	if (m_EffectHandles[type] == -1)
+	{
+		return nullptr;
+	}
+
+	// プールから未使用のエフェクトを取得
 	EffekseerEffect* effect = m_Effects->Get();
 
-	if (!effect)
+	if (effect == nullptr)
 	{
 		return nullptr;
 	}
 
 	effect->SetActive(true);
-
-	// エフェクト再生
 	effect->Play(m_EffectHandles[type]);
-
-	// 位置設定
 	effect->SetPos(pos);
 
-	// 再生するエフェクトを返却
 	return effect;
 }
 

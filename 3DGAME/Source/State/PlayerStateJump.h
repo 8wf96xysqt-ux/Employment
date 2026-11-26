@@ -7,7 +7,6 @@ class PlayerStateJump : public PlayerStateBase
 {
 public:
 	PlayerStateJump();
-	~PlayerStateJump() {};
 
 	virtual void Enter(Player* player)override;
 

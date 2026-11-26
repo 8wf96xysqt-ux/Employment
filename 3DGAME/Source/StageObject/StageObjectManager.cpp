@@ -7,6 +7,10 @@
 #include "Ground/GroundParameter.h"
 #include "Prop/Prop.h"
 #include "Prop/PropParameter.h"
+#include "HalfBlock/HalfBlock.h"
+#include "HalfBlock/HalfBlockParameter.h"
+#include "ReSpawnPoint/ReSpawnPoint.h"
+#include "ReSpawnPoint/ReSpawnPointParameter.h"
 
 StageObjectManager* StageObjectManager::m_Instance = nullptr;
 
@@ -16,6 +20,8 @@ StageObjectManager::StageObjectManager()
 	, m_OriginalGround(nullptr)
 	, m_OriginalBlocks(nullptr)
 	, m_OriginalProp(nullptr)
+	, m_OriginalHalfBlocks(nullptr)
+	, m_OriginalReSpawnPoints(nullptr)
 {
 }
 
@@ -31,6 +37,8 @@ void StageObjectManager::Init()
 	m_OriginalGround = new Ground[GROUND_MODEL_MAX];
 	m_OriginalBlocks = new Block[BLOCK_MODEL_MAX];
 	m_OriginalProp   = new Prop[PROP_MODEL_MAX];
+	m_OriginalHalfBlocks = new HalfBlock[HALF_BLOCK_MODEL_MAX];
+	m_OriginalReSpawnPoints = new ReSpawnPoint[RESPAWN_POINT_MODEL_MAX];
 }
 
 /// <summary>
@@ -51,6 +59,12 @@ void StageObjectManager::Load()
 	//小道具をロード
 	m_OriginalProp[FENCE_MODEL_00].Load("Data/Prop/Fence.x");
 	m_OriginalProp[FENCE_MODEL_01].Load("Data/Prop/Fence_01.x");
+
+	// ハーフブロックをロード
+	m_OriginalHalfBlocks[HALF_BLOCK_MODEL_00].Load("Data/HalfBlock/HalfBlock.x");
+
+	//リスポーン地点のオブジェクトをロード
+	m_OriginalReSpawnPoints[RESPAWN_POINT_MODEL_00].Load("Data/Prop/Stump2.x");
 }
 
 void StageObjectManager::Start()
@@ -83,11 +97,15 @@ void StageObjectManager::Fin()
 	delete[] m_OriginalGround;
 	delete[] m_OriginalBlocks;
 	delete[] m_OriginalProp;
+	delete[] m_OriginalHalfBlocks;
+	delete[] m_OriginalReSpawnPoints;
 
 	m_OriginalFloors = nullptr;
 	m_OriginalGround = nullptr;
 	m_OriginalBlocks = nullptr;
 	m_OriginalProp = nullptr;
+	m_OriginalHalfBlocks = nullptr;
+	m_OriginalReSpawnPoints = nullptr;
 }
 
 Floor* StageObjectManager::CreateFloor(int id)
@@ -238,4 +256,76 @@ Prop* StageObjectManager::CreateProp(int id, VECTOR pos, VECTOR rot, VECTOR scal
 	prop->SetTransform(pos, rot, scale);
 
 	return prop;
+}
+
+HalfBlock* StageObjectManager::CreateHalfBlock(int id)
+{
+	if (id < 0 || id >= HALF_BLOCK_MODEL_MAX)
+	{
+		return nullptr;
+	}
+	
+	StageObject* halfBlock = m_OriginalHalfBlocks[id].Clone();
+
+	if (halfBlock == nullptr)
+	{
+		return nullptr;
+	}
+
+	HalfBlock* result = static_cast<HalfBlock*>(halfBlock);
+	
+	// リストに追加
+	m_StageObjects.push_back(halfBlock);
+
+	return static_cast<HalfBlock*>(halfBlock);
+}
+
+HalfBlock* StageObjectManager::CreateHalfBlock(int id, VECTOR pos, VECTOR rot, VECTOR scale)
+{
+	HalfBlock* HalfBlcok = CreateHalfBlock(id);
+
+	if (HalfBlcok == nullptr)
+	{
+		return nullptr;
+	}
+
+	HalfBlcok->SetTransform(pos, rot, scale);
+
+	return HalfBlcok;
+}
+
+ReSpawnPoint* StageObjectManager::CreateReSpawnPoint(int id)
+{
+	// IDチェック
+	if (id < 0 || id >= RESPAWN_POINT_MODEL_MAX)
+	{
+		return nullptr;
+	}
+
+	// オリジナルから複製して生成
+	StageObject* reSpawnPoint = m_OriginalReSpawnPoints[id].Clone();
+
+	if (reSpawnPoint == nullptr)
+	{
+		return nullptr;
+	}
+
+	// リストに追加
+	m_StageObjects.push_back(reSpawnPoint);
+
+	return static_cast<ReSpawnPoint*>(reSpawnPoint);
+}
+
+ReSpawnPoint* StageObjectManager::CreateReSpawnPoint(int id, VECTOR pos, VECTOR rot, VECTOR scale)
+{
+	ReSpawnPoint* reSpawnPoint = CreateReSpawnPoint(id);
+
+	if (reSpawnPoint == nullptr)
+	{
+		return nullptr;
+	}
+
+	reSpawnPoint->SetTransform(pos, rot, scale);
+	return reSpawnPoint;
+
 }

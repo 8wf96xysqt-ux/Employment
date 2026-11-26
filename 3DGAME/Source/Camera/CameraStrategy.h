@@ -12,4 +12,10 @@ public:
 
     // 毎フレームのカメラ座標や注視点の計算処理
     virtual void Update(Camera* camera) = 0;
+
+    // オクルージョンを使用するか
+    virtual bool IsOcclusionEnabled() const
+    {
+        return true;
+    }
 };

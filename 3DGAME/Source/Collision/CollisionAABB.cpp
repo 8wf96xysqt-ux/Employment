@@ -120,115 +120,93 @@ bool CollisionAABB::CheckSphere(const CollisionSphere* sphere) const
 
 bool CollisionAABB::CheckOBB(const CollisionOBB* obb) const
 {
+	if (!obb || !obb->IsActive())
+	{
+		return false;
+	}
+
 	// AABBの中心座標
-	VECTOR posA =
+	const VECTOR posA =
 		MyMath::VecAdd(*m_TargetPos, m_LocalPos);
 
 	// OBBの中心座標
-	VECTOR posB =MyMath::VecAdd(obb->GetTargetPos(),obb->GetLocalPos());
+	const VECTOR posB =
+		MyMath::VecAdd(obb->GetTargetPos(), obb->GetLocalPos());
 
 	// AABBの軸
-	VECTOR axisA[2];
-
-	// X軸
-	axisA[0] = VGet(1.0f, 0.0f, 0.0f);
-
-	// Z軸
-	axisA[1] = VGet(0.0f, 0.0f, 1.0f);
-
+	const VECTOR axisA[2] =
+	{
+		VGet(1.0f, 0.0f, 0.0f),
+		VGet(0.0f, 0.0f, 1.0f)
+	};
 
 	// OBBの軸
-	VECTOR axisB[2];
+	const float s = sinf(obb->GetRotation());
+	const float c = cosf(obb->GetRotation());
 
-	float s = sinf(obb->GetRotation());
-	float c = cosf(obb->GetRotation());
-
-	// OBBのX軸
-	axisB[0] = VGet(c, 0.0f, s);
-
-	// OBBのZ軸
-	axisB[1] = VGet(-s, 0.0f, c);
-
+	const VECTOR axisB[2] =
+	{
+		VGet(c, 0.0f, -s),
+		VGet(s, 0.0f, c)
+	};
 
 	// 中心間の距離
-	VECTOR distance =
+	const VECTOR distance =
 		MyMath::VecSub(posB, posA);
 
-
 	// 分離軸
-	// AABB X
-	// AABB Z
-	// OBB X
-	// OBB Z
-	VECTOR axes[4];
+	const VECTOR axes[4] =
+	{
+		axisA[0],
+		axisA[1],
+		axisB[0],
+		axisB[1]
+	};
 
-	axes[0] = axisA[0];
-	axes[1] = axisA[1];
-	axes[2] = axisB[0];
-	axes[3] = axisB[1];
+	const VECTOR obbSize = obb->GetSize();
 
+	const float halfAX = m_Size.x * 0.5f;
+	const float halfAZ = m_Size.z * 0.5f;
 
+	const float halfBX = obbSize.x * 0.5f;
+	const float halfBZ = obbSize.z * 0.5f;
+
+	// SAT判定
 	for (int i = 0; i < 4; i++)
 	{
-		VECTOR axis = axes[i];
+		const VECTOR axis = axes[i];
 
-		// 中心間距離を軸に投影
-		float distanceProjection =fabsf(distance.x * axis.x +distance.z * axis.z);
+		const float distanceProjection =
+			fabsf(distance.x * axis.x + distance.z * axis.z);
 
+		const float a =
+			halfAX * fabsf(axis.x) +
+			halfAZ * fabsf(axis.z);
 
-		// AABBの半サイズ
-		float halfAX = m_Size.x * 0.5f;
-		float halfAZ = m_Size.z * 0.5f;
+		const float b =
+			halfBX * fabsf(axisB[0].x * axis.x + axisB[0].z * axis.z) +
+			halfBZ * fabsf(axisB[1].x * axis.x + axisB[1].z * axis.z);
 
-
-		// AABBを軸に投影した幅
-		float a = halfAX * fabsf(axis.x) + halfAZ * fabsf(axis.z);
-
-
-		// OBBの半サイズ
-		VECTOR obbSize = obb->GetSize();
-
-		float halfBX = obbSize.x * 0.5f;
-		float halfBZ = obbSize.z * 0.5f;
-
-
-		// OBBを軸に投影した幅
-		float b = 
-			halfBX * fabsf(axisB[0].x * axis.x +axisB[0].z * axis.z)
-			+
-			halfBZ *fabsf(axisB[1].x * axis.x +axisB[1].z * axis.z);
-
-
-		// この軸上で離れていたら衝突していない
 		if (distanceProjection > a + b)
 		{
 			return false;
 		}
 	}
 
-
 	// Y方向の判定
-	float topA = posA.y + m_Size.y * 0.5f;
+	const float topA = posA.y + m_Size.y * 0.5f;
+	const float bottomA = posA.y - m_Size.y * 0.5f;
 
-	float bottomA = posA.y - m_Size.y * 0.5f;
+	const float topB = posB.y + obbSize.y * 0.5f;
+	const float bottomB = posB.y - obbSize.y * 0.5f;
 
-
-	float topB = posB.y + obb->GetSize().y * 0.5f;
-
-	float bottomB = posB.y - obb->GetSize().y * 0.5f;
-
-
-	// Y方向で離れている
 	if (bottomA > topB || topA < bottomB)
 	{
 		return false;
 	}
 
-
-	// すべての軸で分離していない
 	return true;
 }
-
 // 当たったかどうかだけを返す
 bool CollisionAABB::CheckRayHit(VECTOR rayStart, VECTOR rayEnd) const
 {

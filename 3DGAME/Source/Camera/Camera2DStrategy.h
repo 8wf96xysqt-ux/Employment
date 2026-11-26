@@ -13,4 +13,13 @@ public:
 
 	// 毎フレームのカメラ座標や注視点の計算処理
 	void Update(Camera* camera) override;
+
+	// 2Dカメラではオクルージョンを使用しない
+	bool IsOcclusionEnabled() const override
+	{
+		return false;
+	}
+private:
+	float m_CameraX = 0.0f;
+	float m_CameraY = 0.0f;
 };

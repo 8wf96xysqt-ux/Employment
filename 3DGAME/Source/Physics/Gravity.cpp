@@ -1,4 +1,4 @@
-#include "Gravity.h"
+ï»¿#include "Gravity.h"
 #include "../GameSetting/GameSetting.h"
 #include "../FPS/FPS.h"
 
@@ -21,7 +21,7 @@ void Gravity::Update(float& velocityY)
 
     velocityY -= m_Gravity * TARGET_FPS * FPSSystem::GetDeltaTime();
 
-    // —‰º‘¬“x§ŒÀ
+    // è½ä¸‹é€Ÿåº¦åˆ¶é™
     if (velocityY < -m_MaxFallSpeed)
     {
         velocityY = -m_MaxFallSpeed;

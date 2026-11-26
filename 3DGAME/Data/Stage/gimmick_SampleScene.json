@@ -1,0 +1,529 @@
+{
+    "items": [
+        {
+            "id": 0,
+            "position": {
+                "x": -32.0,
+                "y": 12.75,
+                "z": 126.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "scale": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "name": "BounsFloor",
+            "bouncePower": 0.5,
+            "moveSpeed": 0.0,
+            "pathPoints": [],
+            "rotateSpeed": 0.0,
+            "clockwise": false,
+            "rotationAxis": 0,
+            "damage": 0,
+            "damageInterval": 0.0,
+            "spikeDamage": 0
+        },
+        {
+            "id": 0,
+            "position": {
+                "x": 7.0,
+                "y": 17.5,
+                "z": 156.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "scale": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "name": "BounsFloor (1)",
+            "bouncePower": 0.44999998807907107,
+            "moveSpeed": 0.0,
+            "pathPoints": [],
+            "rotateSpeed": 0.0,
+            "clockwise": false,
+            "rotationAxis": 0,
+            "damage": 0,
+            "damageInterval": 0.0,
+            "spikeDamage": 0
+        },
+        {
+            "id": 0,
+            "position": {
+                "x": -32.0,
+                "y": 25.75,
+                "z": 156.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "scale": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "name": "BounsFloor (2)",
+            "bouncePower": 0.44999998807907107,
+            "moveSpeed": 0.0,
+            "pathPoints": [],
+            "rotateSpeed": 0.0,
+            "clockwise": false,
+            "rotationAxis": 0,
+            "damage": 0,
+            "damageInterval": 0.0,
+            "spikeDamage": 0
+        },
+        {
+            "id": 0,
+            "position": {
+                "x": -3.5,
+                "y": 44.75,
+                "z": 157.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "scale": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "name": "BounsFloor (3)",
+            "bouncePower": 0.4000000059604645,
+            "moveSpeed": 0.0,
+            "pathPoints": [],
+            "rotateSpeed": 0.0,
+            "clockwise": false,
+            "rotationAxis": 0,
+            "damage": 0,
+            "damageInterval": 0.0,
+            "spikeDamage": 0
+        },
+        {
+            "id": 4,
+            "position": {
+                "x": -13.0,
+                "y": 25.75,
+                "z": 156.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "scale": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "name": "DamageFloor",
+            "bouncePower": 0.0,
+            "moveSpeed": 0.0,
+            "pathPoints": [],
+            "rotateSpeed": 0.0,
+            "clockwise": false,
+            "rotationAxis": 0,
+            "damage": 1,
+            "damageInterval": 1.0,
+            "spikeDamage": 0
+        },
+        {
+            "id": 4,
+            "position": {
+                "x": -23.0,
+                "y": 25.75,
+                "z": 156.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "scale": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "name": "DamageFloor (1)",
+            "bouncePower": 0.0,
+            "moveSpeed": 0.0,
+            "pathPoints": [],
+            "rotateSpeed": 0.0,
+            "clockwise": false,
+            "rotationAxis": 0,
+            "damage": 1,
+            "damageInterval": 1.0,
+            "spikeDamage": 0
+        },
+        {
+            "id": 1,
+            "position": {
+                "x": 6.0,
+                "y": 9.0,
+                "z": 120.75
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "scale": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "name": "MoveingFloor",
+            "bouncePower": 0.0,
+            "moveSpeed": 2.0,
+            "pathPoints": [
+                {
+                    "x": 6.0,
+                    "y": 9.0,
+                    "z": 120.75
+                },
+                {
+                    "x": 6.0,
+                    "y": 14.0,
+                    "z": 120.75
+                }
+            ],
+            "rotateSpeed": 0.0,
+            "clockwise": false,
+            "rotationAxis": 0,
+            "damage": 0,
+            "damageInterval": 0.0,
+            "spikeDamage": 0
+        },
+        {
+            "id": 1,
+            "position": {
+                "x": 3.0,
+                "y": 14.0,
+                "z": 117.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "scale": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "name": "MoveingFloor2",
+            "bouncePower": 0.0,
+            "moveSpeed": 2.0,
+            "pathPoints": [
+                {
+                    "x": 3.0,
+                    "y": 14.0,
+                    "z": 117.0
+                },
+                {
+                    "x": 3.0,
+                    "y": 14.0,
+                    "z": 107.0
+                }
+            ],
+            "rotateSpeed": 0.0,
+            "clockwise": false,
+            "rotationAxis": 0,
+            "damage": 0,
+            "damageInterval": 0.0,
+            "spikeDamage": 0
+        },
+        {
+            "id": 1,
+            "position": {
+                "x": -16.0,
+                "y": 44.0,
+                "z": 157.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "scale": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "name": "MoveingFloor2 (1)",
+            "bouncePower": 0.0,
+            "moveSpeed": 2.0,
+            "pathPoints": [
+                {
+                    "x": -16.0,
+                    "y": 44.0,
+                    "z": 157.0
+                },
+                {
+                    "x": -7.0,
+                    "y": 44.0,
+                    "z": 157.0
+                }
+            ],
+            "rotateSpeed": 0.0,
+            "clockwise": false,
+            "rotationAxis": 0,
+            "damage": 0,
+            "damageInterval": 0.0,
+            "spikeDamage": 0
+        },
+        {
+            "id": 1,
+            "position": {
+                "x": 0.0,
+                "y": 14.0,
+                "z": 104.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "scale": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "name": "MoveingFloor3",
+            "bouncePower": 0.0,
+            "moveSpeed": 2.0,
+            "pathPoints": [
+                {
+                    "x": 0.0,
+                    "y": 14.0,
+                    "z": 104.0
+                },
+                {
+                    "x": -16.0,
+                    "y": 14.0,
+                    "z": 104.0
+                }
+            ],
+            "rotateSpeed": 0.0,
+            "clockwise": false,
+            "rotationAxis": 0,
+            "damage": 0,
+            "damageInterval": 0.0,
+            "spikeDamage": 0
+        },
+        {
+            "id": 1,
+            "position": {
+                "x": -24.5,
+                "y": 14.0,
+                "z": 104.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "scale": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "name": "MoveingFloor4",
+            "bouncePower": 0.0,
+            "moveSpeed": 2.0,
+            "pathPoints": [
+                {
+                    "x": -24.5,
+                    "y": 14.0,
+                    "z": 98.5
+                },
+                {
+                    "x": -24.5,
+                    "y": 14.0,
+                    "z": 110.5
+                }
+            ],
+            "rotateSpeed": 0.0,
+            "clockwise": false,
+            "rotationAxis": 0,
+            "damage": 0,
+            "damageInterval": 0.0,
+            "spikeDamage": 0
+        },
+        {
+            "id": 1,
+            "position": {
+                "x": -22.0,
+                "y": 33.0,
+                "z": 157.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "scale": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "name": "MoveingFloor5",
+            "bouncePower": 0.0,
+            "moveSpeed": 2.0,
+            "pathPoints": [
+                {
+                    "x": -22.0,
+                    "y": 38.0,
+                    "z": 157.0
+                },
+                {
+                    "x": -22.0,
+                    "y": 33.0,
+                    "z": 157.0
+                }
+            ],
+            "rotateSpeed": 0.0,
+            "clockwise": false,
+            "rotationAxis": 0,
+            "damage": 0,
+            "damageInterval": 0.0,
+            "spikeDamage": 0
+        },
+        {
+            "id": 1,
+            "position": {
+                "x": -19.25,
+                "y": 39.0,
+                "z": 157.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "scale": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "name": "MoveingFloor6",
+            "bouncePower": 0.0,
+            "moveSpeed": 2.0,
+            "pathPoints": [
+                {
+                    "x": -19.25,
+                    "y": 39.0,
+                    "z": 157.0
+                },
+                {
+                    "x": -19.25,
+                    "y": 44.0,
+                    "z": 157.0
+                }
+            ],
+            "rotateSpeed": 0.0,
+            "clockwise": false,
+            "rotationAxis": 0,
+            "damage": 0,
+            "damageInterval": 0.0,
+            "spikeDamage": 0
+        },
+        {
+            "id": 2,
+            "position": {
+                "x": -13.0,
+                "y": 17.25,
+                "z": 145.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "scale": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "name": "RotateFloor",
+            "bouncePower": 0.0,
+            "moveSpeed": 0.0,
+            "pathPoints": [],
+            "rotateSpeed": 30.0,
+            "clockwise": true,
+            "rotationAxis": 1,
+            "damage": 0,
+            "damageInterval": 0.0,
+            "spikeDamage": 0
+        },
+        {
+            "id": 3,
+            "position": {
+                "x": 14.75,
+                "y": 31.75,
+                "z": 156.25
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "scale": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "name": "RotationCrossFloor",
+            "bouncePower": 0.0,
+            "moveSpeed": 0.0,
+            "pathPoints": [],
+            "rotateSpeed": 25.0,
+            "clockwise": true,
+            "rotationAxis": 2,
+            "damage": 0,
+            "damageInterval": 0.0,
+            "spikeDamage": 0
+        },
+        {
+            "id": 5,
+            "position": {
+                "x": 21.785518646240236,
+                "y": 7.000000476837158,
+                "z": 93.76832580566406
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "scale": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "name": "Spike_Center",
+            "bouncePower": 0.0,
+            "moveSpeed": 0.0,
+            "pathPoints": [],
+            "rotateSpeed": 0.0,
+            "clockwise": false,
+            "rotationAxis": 0,
+            "damage": 0,
+            "damageInterval": 0.0,
+            "spikeDamage": 1
+        }
+    ]
+}

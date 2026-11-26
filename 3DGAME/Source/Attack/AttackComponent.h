@@ -11,7 +11,7 @@ public:
     AttackComponent();
     ~AttackComponent();
 
-    void Init(VECTOR* targetPos);
+    void Init(const VECTOR* targetPos);
     void Fin();
 
     void StartAttack();

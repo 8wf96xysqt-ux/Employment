@@ -2,20 +2,20 @@
 #include "../Blackboard/BlackBoard.h"
 #include "../Core/NodeResult.h"
 #include "../../Enemy/EnemyBase.h"
-#include "../../Enemy/NormalEnemy.h"
 #include "../../Player/Player.h"
 #include "../../Collision/CollisionManager.h"
 #include "../../Collision/CollisionOBB.h"
 #include "../../Collision/CollisionAABB.h"
 #include "../../FPS/FPS.h"
+#include "../../Animation/NormalEnemyAnimParam..h"
 #include <cmath>
 
 namespace
 {
     constexpr float ATTACK_RANGE = 1.5f;
     constexpr float ATTACK_COOLDOWN = 0.8f;
-    constexpr float ATTACK_DAMAGE_START = 0.3f;
-    constexpr float ATTACK_DAMAGE_END = 0.6f;
+    constexpr float ATTACK_DAMAGE_START = 0.5f;
+    constexpr float ATTACK_DAMAGE_END = 0.7f;
     constexpr int ATTACK_DAMAGE = 1;
 
     constexpr float ATTACK_OFFSET_X = 0.0f;
@@ -30,7 +30,6 @@ AttackPlayer::AttackPlayer(BlackBoard* blackBoard)
     , m_AttackOBB(nullptr)
     , m_IsAttacking(false)
     , m_HasHit(false)
-    , m_Cooldown(0.0f)
 {
     m_AttackOBB = CollisionManager::GetInstance()->CreateOBB();
 
@@ -59,6 +58,15 @@ AttackPlayer::~AttackPlayer()
 void AttackPlayer::Init()
 {
     NodeBase::Init();
+
+    m_AttackCooldownTimer.Start(0.0f);
+    m_IsAttacking = false;
+    m_HasHit = false;
+
+    if (m_AttackOBB)
+    {
+        m_AttackOBB->SetActive(false);
+    }
 }
 
 void AttackPlayer::Tick()
@@ -105,20 +113,12 @@ void AttackPlayer::Tick()
     enemy->SetMove(VGet(0.0f, 0.0f, 0.0f));
     enemy->RotateToward(atan2f(dx, dz), 0.08f);
 
-    m_Cooldown -= FPSSystem::GetDeltaTime();
+    m_AttackCooldownTimer.Update(FPSSystem::GetDeltaTime());
 
     // 攻撃中でなければ攻撃を開始
-    if (!m_IsAttacking && m_Cooldown <= 0.0f)
+    if (!m_IsAttacking && m_AttackCooldownTimer.IsFinished())
     {
-        NormalEnemy* normalEnemy = dynamic_cast<NormalEnemy*>(enemy);
-
-        if (normalEnemy)
-        {
-            normalEnemy->PlayAnimation(
-                NORMAL_ANIMATION_ATTACK01,
-                false,
-                1.0f);
-        }
+        enemy->PlayAnimation(NORMAL_ANIMATION_ATTACK01, false, 0.8f);
 
         m_IsAttacking = true;
         m_HasHit = false;
@@ -127,17 +127,8 @@ void AttackPlayer::Tick()
     // 攻撃アニメーションの更新
     if (m_IsAttacking)
     {
-        NormalEnemy* normalEnemy = dynamic_cast<NormalEnemy*>(enemy);
-
-        if (!normalEnemy)
-        {
-            Finalize();
-            m_NodeResult = NodeResult::Fail;
-            return;
-        }
-
-        float totalTime = normalEnemy->GetAnimationTotalTime();
-        float nowTime = normalEnemy->GetAnimationNowTime();
+        float totalTime = enemy->GetAnimationTotalTime();
+        float nowTime = enemy->GetAnimationNowTime();
 
         if (totalTime <= 0.0f)
         {
@@ -167,9 +158,9 @@ void AttackPlayer::Tick()
             nowTime >= startTime && nowTime <= endTime);
 
         // 攻撃判定が有効な時間だけ命中を調べる
-        if (m_AttackOBB->IsActive() &&
-            !m_HasHit &&
-            player->GetAABB()->CheckOBB(m_AttackOBB))
+        if (m_AttackOBB->IsActive()
+            && !m_HasHit
+            && player->GetAABB()->CheckOBB(m_AttackOBB))
         {
             player->TakeDamage(ATTACK_DAMAGE);
             m_HasHit = true;
@@ -180,12 +171,11 @@ void AttackPlayer::Tick()
         {
             m_AttackOBB->SetActive(false);
             m_IsAttacking = false;
-            m_Cooldown = ATTACK_COOLDOWN;
 
-            normalEnemy->PlayAnimation(
-                NORMAL_ANIMATION_IDLE,
-                true,
-                0.8f);
+            // 次の攻撃までの待ち時間を開始
+            m_AttackCooldownTimer.Start(ATTACK_COOLDOWN);
+
+            enemy->PlayAnimation(NORMAL_ANIMATION_IDLE, true, 0.8f);
         }
     }
 

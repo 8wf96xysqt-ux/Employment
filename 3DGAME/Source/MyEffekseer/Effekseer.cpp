@@ -51,3 +51,18 @@ void EffekseerEffect::Reset()
 	m_Handle = 0;
 	m_Pos = VGet(0.0f, 0.0f, 0.0f);
 }
+
+void EffekseerEffect::SetBeamLengthRatio(float ratio)
+{
+	if (!m_Active)
+	{
+		return;
+	}
+
+	if (ratio < 0.0f)
+	{
+		ratio = 0.0f;
+	}
+
+	SetDynamicInput3DEffect(m_Handle, 0, ratio);
+}

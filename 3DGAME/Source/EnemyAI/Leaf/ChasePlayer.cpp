@@ -6,41 +6,143 @@
 #include "../../StageObject/StageObjectManager.h"
 #include "../../StageObject/StageObject.h"
 #include "../../Collision/CollisionAABB.h"
-#include "../../Enemy/NormalEnemy.h"
+#include "../../Animation/NormalEnemyAnimParam..h"
 
-constexpr float MOVE_SPEED = 0.055f;
-constexpr float ROTATE_SPEED = 0.08f;
-constexpr float RAY_DISTANCE = 3.0f;
-constexpr float RAY_HEIGHT = 0.5f;
-constexpr float ENEMY_RADIUS = 0.5f;
+#include <cmath>
 
-// ステージの障害物にレイが当たるか
-bool IsBlockedByStage(VECTOR start, VECTOR end)
+namespace
 {
-    auto objects =
-        StageObjectManager::GetInstance()->GetStageObjects();
+    constexpr float MOVE_SPEED = 0.055f;
+    constexpr float ROTATE_SPEED = 0.08f;
+    constexpr float RAY_DISTANCE = 3.0f;
+    constexpr float RAY_HEIGHT = 0.5f;
+    constexpr float ENEMY_RADIUS = 0.5f;
+    constexpr float MOVE_EPSILON = 0.001f;
 
-    for (auto obj : objects)
+    // 障害物にレイが当たるか
+    bool IsBlockedByStage(VECTOR start, VECTOR end)
     {
-        if (obj == nullptr || !obj->IsPathfindingTarget())
+        auto objects =
+            StageObjectManager::GetInstance()->GetStageObjects();
+
+        for (auto obj : objects)
         {
-            continue;
+            if (obj == nullptr || !obj->IsPathfindingTarget())
+            {
+                continue;
+            }
+
+            CollisionAABB* aabb = obj->GetAABB();
+
+            if (aabb == nullptr)
+            {
+                continue;
+            }
+
+            if (aabb->CheckRayHit(start, end))
+            {
+                return true;
+            }
         }
 
-        CollisionAABB* aabb = obj->GetAABB();
-
-        if (aabb == nullptr)
-        {
-            continue;
-        }
-
-        if (aabb->CheckRayHit(start, end))
-        {
-            return true;
-        }
+        return false;
     }
 
-    return false;
+    // 指定方向に敵が通れるか判定する
+    bool CanMoveDirection(VECTOR start, VECTOR direction)
+    {
+        const VECTOR right =
+            VGet(direction.z, 0.0f, -direction.x);
+
+        const VECTOR left =
+            MyMath::VecScale(right, -1.0f);
+
+        const VECTOR centerEnd =
+            MyMath::VecAdd(
+                start,
+                MyMath::VecScale(direction, RAY_DISTANCE));
+
+        const VECTOR leftStart =
+            MyMath::VecAdd(
+                start,
+                MyMath::VecScale(left, ENEMY_RADIUS));
+
+        const VECTOR rightStart =
+            MyMath::VecAdd(
+                start,
+                MyMath::VecScale(right, ENEMY_RADIUS));
+
+        const VECTOR leftEnd =
+            MyMath::VecAdd(
+                leftStart,
+                MyMath::VecScale(direction, RAY_DISTANCE));
+
+        const VECTOR rightEnd =
+            MyMath::VecAdd(
+                rightStart,
+                MyMath::VecScale(direction, RAY_DISTANCE));
+
+        return
+            !IsBlockedByStage(start, centerEnd) &&
+            !IsBlockedByStage(leftStart, leftEnd) &&
+            !IsBlockedByStage(rightStart, rightEnd);
+    }
+
+    // 回避方向を決定する
+    bool TryGetAvoidanceDirection(
+        VECTOR rayStart,
+        VECTOR direction,
+        VECTOR& moveDirection)
+    {
+        const VECTOR right =
+            VGet(direction.z, 0.0f, -direction.x);
+
+        const VECTOR left =
+            MyMath::VecScale(right, -1.0f);
+
+        const VECTOR leftDiagonal =
+            MyMath::VecNormalize(
+                MyMath::VecAdd(direction, left));
+
+        const VECTOR rightDiagonal =
+            MyMath::VecNormalize(
+                MyMath::VecAdd(direction, right));
+
+        const bool canMoveLeft =
+            CanMoveDirection(rayStart, leftDiagonal);
+
+        const bool canMoveRight =
+            CanMoveDirection(rayStart, rightDiagonal);
+
+        if (!canMoveLeft && !canMoveRight)
+        {
+            return false;
+        }
+
+        if (canMoveLeft && canMoveRight)
+        {
+            const float leftScore =
+                MyMath::VecDot(leftDiagonal, direction);
+
+            const float rightScore =
+                MyMath::VecDot(rightDiagonal, direction);
+
+            moveDirection =
+                (leftScore >= rightScore)
+                ? leftDiagonal
+                : rightDiagonal;
+        }
+        else if (canMoveLeft)
+        {
+            moveDirection = leftDiagonal;
+        }
+        else
+        {
+            moveDirection = rightDiagonal;
+        }
+
+        return true;
+    }
 }
 
 ChasePlayer::ChasePlayer(BlackBoard* blackBoard)
@@ -58,42 +160,27 @@ void ChasePlayer::Tick()
     Player* player =
         m_BlackBoard->GetValue<Player*>("Player");
 
-    NormalEnemy* normalEnemy =
-        dynamic_cast<NormalEnemy*>(enemy);
-
     if (enemy == nullptr || player == nullptr)
     {
         m_NodeResult = NodeResult::Fail;
         return;
     }
 
-    VECTOR enemyPos = enemy->GetPos();
-    VECTOR playerPos = player->GetPos();
+    const VECTOR enemyPos = enemy->GetPos();
+    const VECTOR playerPos = player->GetPos();
 
-    VECTOR direction = MyMath::VecSub(playerPos, enemyPos);
+    // 水平方向の移動方向
+    VECTOR direction =
+        MyMath::VecCreate(enemyPos, playerPos);
+
     direction.y = 0.0f;
 
-    float distance = MyMath::VecLong(direction);
+    const float distance = MyMath::VecLong(direction);
 
-    if (distance < 0.001f)
+    if (distance < MOVE_EPSILON)
     {
         enemy->SetMove(VGet(0.0f, 0.0f, 0.0f));
-
-        if (distance < 0.001f)
-        {
-            enemy->SetMove(VGet(0.0f, 0.0f, 0.0f));
-
-            if (normalEnemy)
-            {
-                normalEnemy->PlayAnimation(
-                    NORMAL_ANIMATION_IDLE,
-                    true,
-                    1.0f);
-            }
-
-            m_NodeResult = NodeResult::Running;
-            return;
-        }
+        enemy->PlayAnimation(NORMAL_ANIMATION_IDLE, true, 1.0f);
 
         m_NodeResult = NodeResult::Running;
         return;
@@ -101,111 +188,49 @@ void ChasePlayer::Tick()
 
     direction = MyMath::VecNormalize(direction);
 
-    VECTOR right = VGet(direction.z, 0.0f, -direction.x);
-    VECTOR left = VScale(right, -1.0f);
+    const VECTOR rayStart =
+        MyMath::VecAdd(
+            enemyPos,
+            VGet(0.0f, RAY_HEIGHT, 0.0f));
 
-    VECTOR rayStart = VAdd(enemyPos, VGet(0.0f, RAY_HEIGHT, 0.0f));
-
-    // 敵の幅を考慮した3本の前方レイ
-    VECTOR centerEnd = VAdd(rayStart, VScale(direction, RAY_DISTANCE));
-
-    VECTOR leftStart = VAdd(rayStart, VScale(left, ENEMY_RADIUS));
-
-    VECTOR rightStart = VAdd(rayStart, VScale(right, ENEMY_RADIUS));
-
-    VECTOR leftEnd  =VAdd(leftStart, VScale(direction, RAY_DISTANCE));
-
-    VECTOR rightEnd = VAdd(rightStart, VScale(direction, RAY_DISTANCE));
-
-    bool frontHit =
-        IsBlockedByStage(rayStart, centerEnd) ||
-        IsBlockedByStage(leftStart, leftEnd) ||
-        IsBlockedByStage(rightStart, rightEnd);
-
-    // 基本はプレイヤーへ向かう方向
+    // 基本の移動方向
     VECTOR moveDirection = direction;
 
-    if (frontHit)
+    // 正面に障害物がある場合は回避
+    if (!CanMoveDirection(rayStart, direction))
     {
-        // プレイヤー方向を少し残した斜め方向へ回避
-        VECTOR leftDiagonal =
-            MyMath::VecNormalize(
-                VAdd(direction, VScale(left, 1.0f)));
-
-        VECTOR rightDiagonal =
-            MyMath::VecNormalize(
-                VAdd(direction, VScale(right, 1.0f)));
-
-        VECTOR leftDiagonalEnd =
-            VAdd(rayStart,
-                VScale(leftDiagonal, RAY_DISTANCE));
-
-        VECTOR rightDiagonalEnd =
-            VAdd(rayStart,
-                VScale(rightDiagonal, RAY_DISTANCE));
-
-        bool leftBlocked =
-            IsBlockedByStage(rayStart, leftDiagonalEnd);
-
-        bool rightBlocked =
-            IsBlockedByStage(rayStart, rightDiagonalEnd);
-
-        if (!leftBlocked)
-        {
-            moveDirection = leftDiagonal;
-        }
-        else if (!rightBlocked)
-        {
-            moveDirection = rightDiagonal;
-        }
-        else
+        if (!TryGetAvoidanceDirection(
+            rayStart,
+            direction,
+            moveDirection))
         {
             enemy->SetMove(VGet(0.0f, 0.0f, 0.0f));
 
-            if (distance < 0.001f)
-            {
-                enemy->SetMove(VGet(0.0f, 0.0f, 0.0f));
+            // プレイヤーを見失ったため、追跡を終了して帰還する
+            m_BlackBoard->SetValue("IsChasing", false);
+            m_BlackBoard->SetValue("ReturnToBase", true);
 
-                if (normalEnemy)
-                {
-                    normalEnemy->PlayAnimation(
-                        NORMAL_ANIMATION_IDLE,
-                        true,
-                        1.0f);
-                }
-
-                m_NodeResult = NodeResult::Running;
-                return;
-            }
-
-            m_NodeResult = NodeResult::Running;
+            m_NodeResult = NodeResult::Fail;
             return;
         }
     }
 
-    float targetYaw =
+    // 移動方向に向けて回転
+    const float targetYaw =
         atan2f(moveDirection.x, moveDirection.z);
 
     enemy->RotateToward(targetYaw, ROTATE_SPEED);
 
-    VECTOR move = VGet(
-        moveDirection.x * MOVE_SPEED,
-        0.0f,
-        moveDirection.z * MOVE_SPEED
-    );
+    // 水平方向の移動
+    const VECTOR move =
+        MyMath::VecScale(moveDirection, MOVE_SPEED);
 
-    enemy->SetMove(move);
+    enemy->SetMove(VGet(move.x, 0.0f, move.z));
 
-    if (normalEnemy)
-    {
-        normalEnemy->PlayAnimation(
-            NORMAL_ANIMATION_DISCOVERY,
-            true,
-            0.8f);
-    }
+    enemy->PlayAnimation(
+        NORMAL_ANIMATION_DISCOVERY,
+        true,
+        0.8f);
 
     m_NodeResult = NodeResult::Running;
-
 }
-
-

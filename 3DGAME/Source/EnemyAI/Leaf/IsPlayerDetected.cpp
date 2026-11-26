@@ -4,8 +4,29 @@
 #include "../../Player/Player.h"
 #include "../../MyMath/MyMath.h"
 
-constexpr float FOLLOW_START_RANGE = 4.0f;
-constexpr float FOLLOW_END_RANGE = 5.0f;
+#include <cmath>
+
+namespace
+{
+    constexpr float FOLLOW_START_RANGE = 4.0f;
+    constexpr float FOLLOW_END_RANGE = 5.0f;
+
+    // 視野角の半分（左右45度、合計90度）
+    constexpr float FOLLOW_HALF_ANGLE = DX_PI_F / 3.0f;
+
+    constexpr float DETECT_DISTANCE_EPSILON = 0.0001f;
+
+    // 扇形の範囲内にプレイヤーがいるか
+    bool IsInsideDetectionAngle(
+        VECTOR forward,
+        VECTOR direction)
+    {
+        const float dot = MyMath::VecDot(forward, direction);
+        const float threshold = cosf(FOLLOW_HALF_ANGLE);
+
+        return dot >= threshold;
+    }
+}
 
 IsPlayerDetected::IsPlayerDetected(BlackBoard* blackBoard)
     : LeafNodeBase(blackBoard, "IsPlayerDetected")
@@ -28,30 +49,48 @@ void IsPlayerDetected::Tick()
         return;
     }
 
-    VECTOR direction =
-        MyMath::VecSub(player->GetPos(), enemy->GetPos());
+    const VECTOR enemyPos = enemy->GetPos();
+    const VECTOR playerPos = player->GetPos();
 
+    // 水平方向の距離
+    VECTOR direction = MyMath::VecCreate(enemyPos, playerPos);
     direction.y = 0.0f;
 
-    float distance = MyMath::VecLong(direction);
+    const float distance = MyMath::VecLong(direction);
 
-    bool isChasing =
-        m_BlackBoard->GetValue<bool>("IsChasing");
+    const bool isChasing = m_BlackBoard->GetValue<bool>("IsChasing");
 
+    // 追跡開始判定
     if (!isChasing)
     {
-        if (distance <= FOLLOW_START_RANGE)
+        if (distance > FOLLOW_START_RANGE)
         {
-            m_BlackBoard->SetValue("IsChasing", true);
-
-            m_NodeResult = NodeResult::Success;
+            m_NodeResult = NodeResult::Fail;
             return;
         }
 
-        m_NodeResult = NodeResult::Fail;
+        // 敵とプレイヤーがほぼ同じ位置なら検知
+        if (distance > DETECT_DISTANCE_EPSILON)
+        {
+            direction = MyMath::VecNormalize(direction);
+
+            const VECTOR forward =
+                MyMath::VecForwardZX(enemy->GetRot().y);
+
+            if (!IsInsideDetectionAngle(forward, direction))
+            {
+                m_NodeResult = NodeResult::Fail;
+                return;
+            }
+        }
+
+        m_BlackBoard->SetValue("IsChasing", true);
+
+        m_NodeResult = NodeResult::Success;
         return;
     }
 
+    // 追跡中は高さの差・視野角を判定しない
     if (distance >= FOLLOW_END_RANGE)
     {
         m_BlackBoard->SetValue("IsChasing", false);

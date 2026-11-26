@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Camera.h"
+#include "../Stage/StageParameter.h"
 
 // プレイヤーオブジェクト管理クラス
 class CameraManager
@@ -41,6 +42,8 @@ public:
 	//カメラ切り替え
 	void SetFollowCamera();
 	void Set2DCamera();
+	// イベントトリガーによるカメラ切り替え
+	void CheckCameraTrigger();
 	// カメラシェイク開始
 	void StartShake(float power, float duration);
 
@@ -50,4 +53,6 @@ private:
 	static CameraManager* m_Instance;
 	// 生成されたプレイヤーの参照
 	Camera* m_Camera;
+	// 現在のカメラタイプ
+	int m_CurrentCameraType = CAMERA_3D;
 };

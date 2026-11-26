@@ -2,12 +2,14 @@
 #include "CollisionAABB.h"
 #include "CollisionSphere.h"
 #include "CollisionOBB.h"
+#include "CollisionCylinder.h"
 #include "../Player/PlayerManager.h"
 #include "../Player/Player.h"
 #include "../StageObject/Block/Block.h"
 #include "../StageObject/StageObjectManager.h"
-
-
+#include "../Gimmick/GimmickManager.h"
+#include "../Gimmick/GimmickBase.h"
+#include "../StageObject/StageObject.h"
 
 
 // Ã“I•Ï”‚Ì‰Šú‰»
@@ -22,6 +24,7 @@ CollisionManager::CollisionManager()
 		m_AABB[i] = nullptr;
 		m_Sphere[i] = nullptr;
 		m_OBB[i] = nullptr;
+		m_Cylinder[i] = nullptr;
 	}
 }
 
@@ -65,6 +68,13 @@ void CollisionManager::Draw()
 			obb->Draw();
 		}
 	}
+	for (auto cylinder : m_Cylinder)
+	{
+		if (cylinder)
+		{
+			cylinder->Draw();
+		}
+	}
 }
 
 void CollisionManager::Fin()
@@ -87,6 +97,12 @@ void CollisionManager::Fin()
 		{
 			delete m_OBB[i];
 			m_OBB[i] = nullptr;
+		}
+
+		if (m_Cylinder[i])
+		{
+			delete m_Cylinder[i];
+			m_Cylinder[i] = nullptr;
 		}
 	}
 }
@@ -192,9 +208,54 @@ void CollisionManager::DeleteOBB(CollisionOBB* targetOBB)
 		}
 	}
 }
+
+CollisionCylinder* CollisionManager::CreateCylinder()
+{
+	CollisionCylinder* result = nullptr;
+
+	for (int i = 0; i < COLLISION_MAX; i++)
+	{
+		if (!m_Cylinder[i])
+		{
+			m_Cylinder[i] = result = new CollisionCylinder;
+			break;
+		}
+	}
+
+	return result;
+}
+
+void CollisionManager::DeleteCylinder(CollisionCylinder* targetCylinder)
+{
+	for (int i = 0; i < COLLISION_MAX; i++)
+	{
+		if (m_Cylinder[i] == targetCylinder)
+		{
+			delete targetCylinder;
+			m_Cylinder[i] = nullptr;
+			break;
+		}
+	}
+}
+
 void CollisionManager::CheckCollision()
 {
 	Player* player = PlayerManager::GetInstance()->GetPlayer();
-	auto objects = StageObjectManager::GetInstance()->GetStageObjects();
+
+	if (!player) return;
+
+	std::vector<StageObject*> objects =
+		StageObjectManager::GetInstance()->GetStageObjects();
+
+	const auto& gimmicks =
+		GimmickManager::GetInstance()->GetGimmicks();
+
+	for (GimmickBase* gimmick : gimmicks)
+	{
+		if (!gimmick) continue;
+
+		objects.push_back(gimmick);
+	}
+
 	player->CheckHitStageObjects(objects);
 }

@@ -4,9 +4,13 @@
 #include "../Input/Input.h"
 #include "../MyMath/MyMath.h"
 
-constexpr float CAMERA_HEIGHT = 3.0f;
-constexpr float ROTATION_SPEED = 0.05f;
-constexpr float CAMERA_Y_FOLLOW_SPEED = 0.045f;
+namespace
+{
+	constexpr float CAMERA_HEIGHT = 3.0f;
+	constexpr float ROTATION_SPEED = 0.05f;
+	constexpr float CAMERA_Y_FOLLOW_SPEED = 0.045f;
+}
+
 
 void FollowCameraStrategy::Start(Camera* camera)
 {
@@ -105,10 +109,18 @@ void FollowCameraStrategy::Update(Camera* camera)
 	// プレイヤーが最後に着地した（あるいは現在立っている）床のリアルタイムな高さを取得
 	float groundY = targetPlayer->GetGroundY();
 
+	// バウンス中だけプレイヤーの高さを追従
+	if (targetPlayer->IsBouncing())
+	{
+		groundY = playerPos.y;
+	}
+
+	// カメラの高さを滑らかに追従
+	m_CameraY += (groundY - m_CameraY) * CAMERA_Y_FOLLOW_SPEED;
+
 	// カメラのベースY座標は、ジャンプ中のプレイヤーの高さではなく、
 	// 常に「床の高さ」に向かって滑らかに追従させる
 	m_CameraY += (groundY - m_CameraY) * CAMERA_Y_FOLLOW_SPEED;
-
 
 	// カメラの基準位置
 	VECTOR cameraPlayerPos = playerPos;

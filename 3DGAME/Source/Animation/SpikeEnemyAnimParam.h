@@ -1,0 +1,9 @@
+#pragma once
+
+enum SpikeEnemyAnimationType
+{
+    SPIKE_ENEMY_ANIMATION_DIE,
+    SPIKE_ENEMY_ANIMATION_GETHIT,
+    SPIKE_ENEMY_ANIMATION_IDLE,
+    SPIKE_ENEMY_ANIMATION_RUN
+};

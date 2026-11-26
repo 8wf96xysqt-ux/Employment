@@ -1,0 +1,5 @@
+enum HalfBlockModelID
+{
+	HALF_BLOCK_MODEL_00,  // îºÉuÉçÉbÉN
+	HALF_BLOCK_MODEL_MAX
+};

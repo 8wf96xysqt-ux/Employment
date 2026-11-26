@@ -1,247 +1,267 @@
+
 #include "DxLib.h"
 #include "PlayScene.h"
 #include "../Scene/SceneManager.h"
 #include "../Input/Input.h"
 #include "../Collision/CollisionManager.h"
 #include "../Player/PlayerManager.h"
+#include "../Player/Player.h"
 #include "../Camera/CameraManager.h"
 #include "../Stage/StageManager.h"
 #include "../StageObject/StageObjectManager.h"
+#include "../Gimmick/GimmickManager.h"
 #include "../MyEffekseer/EffekseerManager.h"
 #include "../ParameterData/AttackDataManager.h"
 #include "../ShadowMap/ShadowMap.h"
 #include "../ParameterData/PlayerDataManager.h"
 #include "../Enemy/EnemyManager.h"
 
-
-
-PlayScene::PlayScene(): SceneBase()
+PlayScene::PlayScene() : SceneBase()
 {
 }
 
 PlayScene::~PlayScene()
 {
-	Fin();
+    Fin();
 }
 
 void PlayScene::Init()
 {
-	
-	// Zバッファ
-	//SetUseZBuffer3D(TRUE);
-	//SetWriteZBuffer3D(TRUE);
 
-	// コリジョンマネージャー生成
-	CollisionManager::CreateInstance();
+     // Zバッファを有効にする
+    SetUseZBuffer3D(TRUE);
+    // Zバッファへの書き込みを有効にする
+    SetWriteZBuffer3D(TRUE);
 
-	// プレイヤーデータ生成・ロード
-	PlayerDataManager::CreateInstance();
-	PlayerDataManager::GetInstance()->Load();
+    // コリジョンマネージャー生成
+    CollisionManager::CreateInstance();
 
-	//アタックマネージャー生成・ロード
-	AttackDataManager::CreateInstance();
-	AttackDataManager::GetInstance()->Load();
-	
-	// Effekseer初期化
-	EffekseerManager::CreateInstence();
-	EffekseerManager::GetInstance()->Setup();
-	EffekseerManager::GetInstance()->Init();
-	
-	// プレイヤー生成
-	PlayerManager::CreateInstance();
-	PlayerManager::GetInstance()->CreatePlayer();
-	PlayerManager::GetInstance()->Init();
-	CameraManager::CreateInstance();
-	CameraManager::GetInstance()->CreateCamera();
-	CameraManager::GetInstance()->Init();
+    // プレイヤーデータ生成・ロード
+    PlayerDataManager::CreateInstance();
+    PlayerDataManager::GetInstance()->Load();
 
-	// ステージオブジェクト生成/初期化
-	StageObjectManager::CreateInstance();
-	StageObjectManager::GetInstance()->Init();
+    // アタックマネージャー生成・ロード
+    AttackDataManager::CreateInstance();
+    AttackDataManager::GetInstance()->Load();
 
-	// ステージマネージャー生成
-	//StageManager::CreateInstance();
+    // Effekseer初期化
+    EffekseerManager::CreateInstence();
+    EffekseerManager::GetInstance()->Setup();
+    EffekseerManager::GetInstance()->Init();
 
-	// エネミーマネージャー生成
-	EnemyManager::CreateInstance();
-	EnemyManager::GetInstance()->Init();
+    // プレイヤー生成
+    PlayerManager::CreateInstance();
+    PlayerManager::GetInstance()->CreatePlayer();
+    PlayerManager::GetInstance()->Init();
 
-	// シャドウマップ生成
-	ShadowMap::CreateInstance();
-	ShadowMap::GetInstance()->Init();
+    // カメラ生成
+    CameraManager::CreateInstance();
+    CameraManager::GetInstance()->CreateCamera();
+    CameraManager::GetInstance()->Init();
 
+    // ステージオブジェクト生成・初期化
+    StageObjectManager::CreateInstance();
+    StageObjectManager::GetInstance()->Init();
 
-	
+    // ギミックマネージャー生成・初期化
+    GimmickManager::CreateInstance();
+    GimmickManager::GetInstance()->Init();
+
+    // エネミーマネージャー生成
+    EnemyManager::CreateInstance();
+    EnemyManager::GetInstance()->Init();
+
+    // シャドウマップ生成
+    ShadowMap::CreateInstance();
+    ShadowMap::GetInstance()->Init();
 }
 
 void PlayScene::Load()
 {
-	// プレイヤーをロード
-	PlayerManager::GetInstance()->Load();
+    // プレイヤーロード
+    PlayerManager::GetInstance()->Load();
 
-	// カメラロード
-	CameraManager::GetInstance()->Load();
+    // カメラロード
+    CameraManager::GetInstance()->Load();
 
-	// stageオブジェクトをロード
-	StageObjectManager::GetInstance()->Load();
+    // ステージオブジェクトロード
+    StageObjectManager::GetInstance()->Load();
 
-	// ステージをロード
-	StageManager::GetInstance()->Load("Data/Stage/SampleScene.json");
+    // ステージロード
+    StageManager::GetInstance()->Load("Data/Stage/SampleScene.json");
 
-	//エネミーロード
-	EnemyManager::GetInstance()->Load();
+    // ギミックロード
+    GimmickManager::GetInstance()->Load();
 
+    // エネミーロード
+    EnemyManager::GetInstance()->Load();
 
-	// Effekseerロード
-	EffekseerManager::GetInstance()->Load();
+    // Effekseerロード
+    EffekseerManager::GetInstance()->Load();
 }
-
 
 void PlayScene::Start()
 {
-	// Effekseer開始
-	EffekseerManager::GetInstance()->Start();
+    // Effekseer開始
+    EffekseerManager::GetInstance()->Start();
 
-	// ステージ開始
-	StageManager::GetInstance()->Start();
+    // ステージ生成
+    StageManager::GetInstance()->Start();
 
-	// ステージオブジェクト開始
-	StageObjectManager::GetInstance()->Start();
-	// プレイヤー開始
-	PlayerManager::GetInstance()->Start();
+    // ステージオブジェクト開始
+    StageObjectManager::GetInstance()->Start();
 
-	// エネミー開始
-	EnemyManager::GetInstance()->Start();
+    // ギミック開始
+    GimmickManager::GetInstance()->Start();
 
-	// カメラ開始
-	CameraManager::GetInstance()->Start();
+    // プレイヤー開始
+    PlayerManager::GetInstance()->Start();
 
+    // エネミー開始
+    EnemyManager::GetInstance()->Start();
 
-
-	
-	
+    // カメラ開始
+    CameraManager::GetInstance()->Start();
 }
-
 void PlayScene::Step()
 {
-	// プレイヤー入力
-	PlayerManager::GetInstance()->Step();
+    // ギミック更新（移動床を先に移動させる）
+    GimmickManager::GetInstance()->Update();
 
-	// エネミー入力・共通処理
-	EnemyManager::GetInstance()->Step();
+    // プレイヤー入力・共通処理
+    PlayerManager::GetInstance()->Step();
 
-	// 当たり判定
-	CollisionManager::GetInstance()->CheckCollision();
+    // エネミー入力・共通処理
+    EnemyManager::GetInstance()->Step();
 
-	// Effekseer更新
-	EffekseerManager::GetInstance()->Step();
+    // 当たり判定
+    CollisionManager::GetInstance()->CheckCollision();
 
+    // Effekseer更新
+    EffekseerManager::GetInstance()->Step();
 }
-
 void PlayScene::Update()
 {
-	//カメラ更新
-	CameraManager::GetInstance()->Update();
+    // カメラ更新
+    CameraManager::GetInstance()->Update();
 
-	// ステージオブジェクト更新
-	StageObjectManager::GetInstance()->Update();
+    // ステージオブジェクト更新
+    StageObjectManager::GetInstance()->Update();
 
-	// プレイヤー更新
-	PlayerManager::GetInstance()->Update();
+    // プレイヤー更新
+    PlayerManager::GetInstance()->Update();
 
-	// エネミー更新
-	EnemyManager::GetInstance()->Update();
-	
-	// Effekseer更新
-	EffekseerManager::GetInstance()->Update();
+    // プレイヤー取得
+    Player* player = PlayerManager::GetInstance()->GetPlayer();
 
-	
-	
+    // シャドウマップをプレイヤーに追従
+    if (player != nullptr)
+    {
+        ShadowMap::GetInstance()->Update(player->GetPos());
+    }
 
+    // プレイヤーが復活したら敵を再配置
+    if (player != nullptr && player->HasRespawned())
+    {
+        StageManager::GetInstance()->ResetEnemies();
+        player->ResetRespawned();
+    }
+
+    // エネミー更新
+    EnemyManager::GetInstance()->Update();
+
+    // Effekseer更新
+    EffekseerManager::GetInstance()->Update();
 }
-
 void PlayScene::Draw()
 {
-	
-	// シャドウマップ作成
-	ShadowMap::GetInstance()->StartDrawShadowMap();
+    ShadowMap* shadowMap = ShadowMap::GetInstance();
 
-	PlayerManager::GetInstance()->Draw();
-	EnemyManager::GetInstance()->Draw();
-	StageObjectManager::GetInstance()->Draw();
-	StageManager::GetInstance()->Draw();
+    // シャドウマップへの書き込み開始
+    shadowMap->StartDrawShadowMap();
 
-	ShadowMap::GetInstance()->EndDrawShadowMap();
-	
+    // 影を落とすオブジェクトを描画
+    PlayerManager::GetInstance()->Draw();
+    EnemyManager::GetInstance()->Draw();
+
+    StageObjectManager::GetInstance()->Draw();
+    GimmickManager::GetInstance()->Draw();
+    StageManager::GetInstance()->Draw();
+
+    // シャドウマップへの書き込み終了
+    shadowMap->EndDrawShadowMap();
 
 
-	// 通常描画
-	ShadowMap::GetInstance()->StartAppearsShadowMap();
+    // 通常描画開始（シャドウマップを反映）
+    shadowMap->StartAppearsShadowMap();
 
-	PlayerManager::GetInstance()->Draw();
-	EnemyManager::GetInstance()->Draw();
-	StageObjectManager::GetInstance()->Draw();
-	StageManager::GetInstance()->Draw();
+    PlayerManager::GetInstance()->Draw();
+    EnemyManager::GetInstance()->Draw();
 
-	ShadowMap::GetInstance()->EndAppearsShadowMap();
+    StageObjectManager::GetInstance()->Draw();
+    GimmickManager::GetInstance()->Draw();
+    StageManager::GetInstance()->Draw();
 
-	CameraManager::GetInstance()->Draw();
+    // シャドウマップの反映終了
+    shadowMap->EndAppearsShadowMap();
 
-	EffekseerManager::GetInstance()->Draw();
+    CameraManager::GetInstance()->Draw();
 
-	CollisionManager::GetInstance()->Draw();
+    EffekseerManager::GetInstance()->Draw();
 
-	PlayerManager::GetInstance()->DrawDebug();
-	EnemyManager::GetInstance()->DrawDebug();
-	StageManager::GetInstance()->Draw();
+    CollisionManager::GetInstance()->Draw();
+
+    PlayerManager::GetInstance()->DrawDebug();
+    EnemyManager::GetInstance()->DrawDebug();
 }
-
 
 void PlayScene::Fin()
 {
 
-	// Zバッファ無効
-	//SetUseZBuffer3D(FALSE);
-	//SetWriteZBuffer3D(FALSE);
+     // Zバッファを有効にする
+    SetUseZBuffer3D(TRUE);
+    // Zバッファへの書き込みを有効にする
+    SetWriteZBuffer3D(TRUE);
 
-	//AttackData削除
-	AttackDataManager::DeleteInstance();
-	
-	// プレイヤー終了
-	if (PlayerManager::GetInstance())
-	{
-		PlayerManager::GetInstance()->Fin();
-		PlayerManager::DeleteInstance();
-	}
+    // アタックデータ削除
+    AttackDataManager::DeleteInstance();
 
-	//カメラ終了
-	if (CameraManager::GetInstance())
-	{
-		CameraManager::GetInstance()->Fin();
-		CameraManager::DeleteInstance();
-	}
+    // プレイヤー終了
+    if (PlayerManager::GetInstance())
+    {
+        PlayerManager::GetInstance()->Fin();
+        PlayerManager::DeleteInstance();
+    }
 
-	// エネミー終了
-	if (EnemyManager::GetInstance())
-	{
-		EnemyManager::GetInstance()->Fin();
-		EnemyManager::DeleteInstance();
-	}
+    // カメラ終了
+    if (CameraManager::GetInstance())
+    {
+        CameraManager::GetInstance()->Fin();
+        CameraManager::DeleteInstance();
+    }
 
-	// ステージオブジェクト削除
-	StageObjectManager::DeleteInstance();
+    // エネミー終了
+    if (EnemyManager::GetInstance())
+    {
+        EnemyManager::GetInstance()->Fin();
+        EnemyManager::DeleteInstance();
+    }
 
-	// ステージ削除
-	StageManager::DeleteInstance();
+    // ギミック削除
+    GimmickManager::DeleteInstance();
 
-	// コリジョンマネージャー削除
-	CollisionManager::DeleteInstance();
+    // ステージオブジェクト削除
+    StageObjectManager::DeleteInstance();
 
-	// シャドウマップ削除
-	ShadowMap::DeleteInstance();
+    // ステージ削除
+    StageManager::DeleteInstance();
 
-	// Effekseer終了
-	EffekseerManager::DeleteInstance();
+    // コリジョンマネージャー削除
+    CollisionManager::DeleteInstance();
 
+    // シャドウマップ削除
+    ShadowMap::DeleteInstance();
 
+    // Effekseer終了
+    EffekseerManager::DeleteInstance();
 }

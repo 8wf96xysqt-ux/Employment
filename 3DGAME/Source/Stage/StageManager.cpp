@@ -1,13 +1,18 @@
-
 #include "StageManager.h"
 #include "StageParameter.h"
 #include "../StageObject/StageObjectManager.h"
 #include "../Enemy/EnemyManager.h"
-#include <fstream>
 #include "../StageObject/Floor/FloorParameter.h"
 #include "../StageObject/Block/BlockParameter.h"
 #include "../StageObject/Ground/GroundParameter.h"
+#include "../StageObject/HalfBlock/HalfBlockParameter.h"
+#include "../StageObject/ReSpawnPoint/ReSpawnPointParameter.h"
 #include "../StageObject/Prop/PropParameter.h"
+#include "../Gimmick/GimmickManager.h"
+
+#include <fstream>
+
+
 
 // 静的メンバ変数の初期化
 StageManager* StageManager::m_Instance = nullptr;
@@ -26,12 +31,14 @@ StageManager::~StageManager()
     Fin();
 }
 
-// 地形JSONとエネミーJSONを読み込む
+// 地形JSON・エネミーJSON・ギミックJSON・イベントトリガーJSONを読み込む
 void StageManager::Load(const char* fileName)
 {
     // 前回の配置データをリセット
     m_Objects.clear();
     m_Enemies.clear();
+    m_Gimmicks.clear();
+    m_EventTriggers.clear();
 
     // 地形データの読み込み
     std::ifstream stageFile(fileName);
@@ -45,19 +52,27 @@ void StageManager::Load(const char* fileName)
         stageFile.close();
     }
 
-    // エネミー用JSONのパスを生成
+    // JSONファイルのパスを生成
     std::string stagePath = fileName;
     std::string enemyPath;
+    std::string gimmickPath;
+    std::string eventPath;
 
     size_t lastSlash = stagePath.find_last_of("/\\");
     if (lastSlash != std::string::npos)
     {
-        enemyPath = stagePath.substr(0, lastSlash + 1)
-            + "enemy_" + stagePath.substr(lastSlash + 1);
+        std::string directory = stagePath.substr(0, lastSlash + 1);
+        std::string file = stagePath.substr(lastSlash + 1);
+
+        enemyPath = directory + "enemy_" + file;
+        gimmickPath = directory + "gimmick_" + file;
+        eventPath = directory + "event_" + file;
     }
     else
     {
         enemyPath = "enemy_" + stagePath;
+        gimmickPath = "gimmick_" + stagePath;
+        eventPath = "event_" + stagePath;
     }
 
     // エネミーデータの読み込み
@@ -71,6 +86,30 @@ void StageManager::Load(const char* fileName)
 
         enemyFile.close();
     }
+
+    // ギミックデータの読み込み
+    std::ifstream gimmickFile(gimmickPath);
+    if (gimmickFile.is_open())
+    {
+        json gimmickJson;
+        gimmickFile >> gimmickJson;
+
+        m_Gimmicks = gimmickJson[KEY_ITEMS].get<std::vector<GimmickObject>>();
+
+        gimmickFile.close();
+    }
+
+    // イベントトリガーデータの読み込み
+    std::ifstream eventFile(eventPath);
+    if (eventFile.is_open())
+    {
+        json eventJson;
+        eventFile >> eventJson;
+
+        m_EventTriggers = eventJson[KEY_ITEMS].get<std::vector<EventTriggerObject>>();
+
+        eventFile.close();
+    }
 }
 
 // 地形と敵を生成する
@@ -81,34 +120,58 @@ void StageManager::Start()
     {
         if (obj.id == FLOOR_00)
         {
-            StageObjectManager::GetInstance()->CreateFloor(
-                FLOOR_MODEL_00, obj.pos, obj.rot, obj.scale);
+            StageObjectManager::GetInstance()->CreateFloor(FLOOR_MODEL_00, obj.pos, obj.rot, obj.scale);
         }
         else if (obj.id == BLOCK_00)
         {
-            StageObjectManager::GetInstance()->CreateBlock(
-                BLOCK_MODEL_00, obj.pos, obj.rot, obj.scale);
+            StageObjectManager::GetInstance()->CreateBlock(BLOCK_MODEL_00, obj.pos, obj.rot, obj.scale);
         }
         else if (obj.id == DIRT_FLOOR_01)
         {
-            StageObjectManager::GetInstance()->CreateGround(
-                DIRT_GROUND_MODEL_01, obj.pos, obj.rot, obj.scale);
+            StageObjectManager::GetInstance()->CreateGround(DIRT_GROUND_MODEL_01, obj.pos, obj.rot, obj.scale);
         }
         else if (obj.id == GRASS_FLOOR_01)
         {
-            StageObjectManager::GetInstance()->CreateGround(
-                GRASS_GROUND_MODEL_01, obj.pos, obj.rot, obj.scale);
+            StageObjectManager::GetInstance()->CreateGround(GRASS_GROUND_MODEL_01, obj.pos, obj.rot, obj.scale);
         }
         else if (obj.id == FENCE_00)
         {
-            StageObjectManager::GetInstance()->CreateProp(
-                FENCE_MODEL_00, obj.pos, obj.rot, obj.scale);
+            StageObjectManager::GetInstance()->CreateProp(FENCE_MODEL_00, obj.pos, obj.rot, obj.scale);
         }
         else if (obj.id == FENCE_01)
         {
-            StageObjectManager::GetInstance()->CreateProp(
-                FENCE_MODEL_01, obj.pos, obj.rot, obj.scale);
+            StageObjectManager::GetInstance()->CreateProp(FENCE_MODEL_01, obj.pos, obj.rot, obj.scale);
         }
+        else if (obj.id == HALF_BLOCK_00)
+        {
+            StageObjectManager::GetInstance()->CreateHalfBlock(HALF_BLOCK_MODEL_00, obj.pos, obj.rot, obj.scale);
+		}
+        else if (obj.id == SPAWN_POINT_00)
+        {
+            StageObjectManager::GetInstance()->CreateReSpawnPoint(RESPAWN_POINT_MODEL_00, obj.pos, obj.rot, obj.scale);
+		}
+        
+    }
+
+    // ギミックの生成
+    for (const GimmickObject& gimmick : m_Gimmicks)
+    {
+        GimmickManager::GetInstance()->CreateGimmick(
+            gimmick.id,
+            gimmick.pos,
+            gimmick.rot,
+            gimmick.scale,
+            gimmick.moveSpeed,
+            gimmick.pathPoints,
+            gimmick.bouncePower,
+            gimmick.rotateSpeed,
+            gimmick.clockwise,
+            gimmick.rotationAxis,
+            gimmick.damage,
+            gimmick.damageInterval,
+            gimmick.damageBouncePower,
+            gimmick.spikeDamage
+        );
     }
 
     // 敵を初期配置から生成
@@ -143,9 +206,10 @@ void StageManager::Draw()
 {
 }
 
-// メモリ解放処理
 void StageManager::Fin()
 {
     m_Objects.clear();
     m_Enemies.clear();
+    m_Gimmicks.clear();
+    m_EventTriggers.clear();
 }

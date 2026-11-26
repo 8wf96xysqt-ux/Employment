@@ -3,32 +3,9 @@
         {
             "id": 0,
             "position": {
-                "x": -6.241394519805908,
-                "y": 0.5,
-                "z": 31.75113296508789
-            },
-            "rotation": {
                 "x": 0.0,
-                "y": 0.0,
-                "z": 0.0
-            },
-            "scale": {
-                "x": 1.0,
-                "y": 1.0,
-                "z": 1.0
-            },
-            "name": "NormalEnemy",
-            "movementType": 0,
-            "circleRadius": 1.5,
-            "clockwise": true,
-            "patrolPoints": []
-        },
-        {
-            "id": 0,
-            "position": {
-                "x": -1.0,
                 "y": 0.5,
-                "z": 23.25
+                "z": 23.0
             },
             "rotation": {
                 "x": 0.0,
@@ -70,7 +47,98 @@
         {
             "id": 0,
             "position": {
-                "x": -1.25,
+                "x": -5.241394519805908,
+                "y": 0.5,
+                "z": 31.75113296508789
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "scale": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "name": "NormalEnemy",
+            "movementType": 0,
+            "circleRadius": 1.5,
+            "clockwise": true,
+            "patrolPoints": []
+        },
+        {
+            "id": 1,
+            "position": {
+                "x": 12.25,
+                "y": 5.5,
+                "z": 78.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "scale": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "name": "TurtleShellPBR (3)",
+            "movementType": 1,
+            "circleRadius": 2.0,
+            "clockwise": true,
+            "patrolPoints": [
+                {
+                    "x": 12.25,
+                    "y": 6.0,
+                    "z": 79.5
+                },
+                {
+                    "x": 12.25,
+                    "y": 6.0,
+                    "z": 75.5
+                }
+            ]
+        },
+        {
+            "id": 1,
+            "position": {
+                "x": 10.5,
+                "y": 5.5,
+                "z": 78.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "scale": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "name": "TurtleShellPBR (1)",
+            "movementType": 1,
+            "circleRadius": 2.0,
+            "clockwise": true,
+            "patrolPoints": [
+                {
+                    "x": 10.5,
+                    "y": 6.0,
+                    "z": 79.5
+                },
+                {
+                    "x": 10.5,
+                    "y": 6.0,
+                    "z": 75.5
+                }
+            ]
+        },
+        {
+            "id": 0,
+            "position": {
+                "x": -0.25,
                 "y": 0.5,
                 "z": 33.75
             },
@@ -89,6 +157,40 @@
             "circleRadius": 2.0,
             "clockwise": true,
             "patrolPoints": []
+        },
+        {
+            "id": 1,
+            "position": {
+                "x": 8.75,
+                "y": 5.5,
+                "z": 78.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "scale": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "name": "TurtleShellPBR (2)",
+            "movementType": 1,
+            "circleRadius": 2.0,
+            "clockwise": true,
+            "patrolPoints": [
+                {
+                    "x": 8.75,
+                    "y": 6.0,
+                    "z": 79.5
+                },
+                {
+                    "x": 8.75,
+                    "y": 6.0,
+                    "z": 75.5
+                }
+            ]
         }
     ]
 }

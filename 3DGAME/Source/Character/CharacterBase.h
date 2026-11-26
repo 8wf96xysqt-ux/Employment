@@ -3,6 +3,7 @@
 #include "../Physics/Gravity.h"
 #include "../Animation/AnimationController.h"
 #include <vector>
+#include "../Timer/Timer.h"
 
 class StageObject;
 class CollisionAABB;
@@ -29,7 +30,10 @@ public:
 
     // 座標・回転
     VECTOR GetPos() const;
-    VECTOR* GetPosPtr();
+
+    // 座標を読み取り専用ポインタで取得する
+    const VECTOR* GetPosPtr() const;
+
     VECTOR GetRot() const;
     void SetPos(VECTOR pos);
     void SetRot(VECTOR rot);
@@ -46,29 +50,35 @@ public:
     bool IsInvincible() const;
     bool IsGround() const;
     void SetGround(bool value);
-    CollisionAABB* GetAABB() const{return m_AABB;}
+
+    CollisionAABB* GetAABB() const
+    {
+        return m_AABB;
+    }
 
     // 移動量
     VECTOR GetMove() const { return m_Move; }
     void SetMove(VECTOR move) { m_Move = move; }
 
-    // ステージオブジェクトとの当たり判定解決（共通実装）
-    // deltaTime は FPSSystem::GetDeltaTime() を渡すこと
-    // 戻り値: Y方向で着地したかどうか
-    bool ResolveStageCollisions(const std::vector<StageObject*>& objects, float deltaTime);
+    // アニメーション時間取得
+    float GetAnimationNowTime() const;
+    float GetAnimationTotalTime() const;
 
-    // 着地 / 離地のフック（必要なら派生クラスでオーバーライド）
-    virtual void OnLand() {}
-    virtual void OnLeaveGround() {}
+private:
+    float RotCap(float rot);
 
 protected:
     // 無敵時間更新
     void UpdateInvincible();
 
+    // ステージ当たり判定の共通処理（軸分離方式）
+    // クラスは必要に応じてこのヘルパを呼び、固有処理を追加する
+    void ResolveStageCollisions(const std::vector<StageObject*>& objects);
+
     VECTOR m_Pos;
     VECTOR m_Rot;
     VECTOR m_PrevPos;
-    
+
     // モデル
     int m_Handle;
     VECTOR m_Scale;
@@ -78,6 +88,10 @@ protected:
 
     // 当たり判定
     CollisionAABB* m_AABB;
+    StageObject* m_GroundObject;
+
+    // 衝突したステージオブジェクト
+    std::vector<StageObject*> m_HitStageObjects;
 
     // アニメーション
     AnimationController m_Animation;
@@ -92,8 +106,7 @@ protected:
     bool m_IsDead;
 
     // 無敵
-    bool m_IsInvincible;
-    float m_InvincibleTime;
+    Timer m_InvincibleTimer;
 
     // 重力
     Gravity m_Gravity;

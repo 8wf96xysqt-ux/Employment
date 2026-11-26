@@ -1,5 +1,6 @@
 #include "CollisionOBB.h"
 #include "../MyMath/MyMath.h"
+#include <algorithm>
 #include <math.h>
 
 // ƒRƒ“ƒXƒgƒ‰ƒNƒ^
@@ -47,22 +48,19 @@ void CollisionOBB::Draw()
     vertex[6] = VGet(x, y, z);
     vertex[7] = VGet(-x, y, z);
 
-
     // ‰ñ“]
-    float s = sinf(m_RotY);
-    float c = cosf(m_RotY);
-
+    const float s = sinf(m_RotY);
+    const float c = cosf(m_RotY);
 
     for (int i = 0; i < 8; i++)
     {
-        float nx = vertex[i].x * c - vertex[i].z * s;
-        float nz = vertex[i].x * s + vertex[i].z * c;
+        const float nx = vertex[i].x * c + vertex[i].z * s;
+        const float nz = -vertex[i].x * s + vertex[i].z * c;
 
         vertex[i].x = nx + center.x;
         vertex[i].y += center.y;
         vertex[i].z = nz + center.z;
     }
-
 
     int line[][2] =
     {
@@ -89,19 +87,24 @@ bool CollisionOBB::CheckOBB(const CollisionOBB* other) const
     VECTOR posA = MyMath::VecAdd(*m_TargetPos, m_LocalPos);
     VECTOR posB = MyMath::VecAdd(other->GetTargetPos(), other->GetLocalPos());
 
-    // X•ûŒüƒxƒNƒgƒ‹
+    // Ž©•ª‘¤‚Ì‰ñ“]Ž²
     VECTOR axisA[2];
 
-    axisA[0] = VGet(cosf(m_RotY), 0, sinf(m_RotY));
-    axisA[1] = VGet(-sinf(m_RotY), 0, cosf(m_RotY));
+    axisA[0] = VGet(cosf(m_RotY), 0.0f, -sinf(m_RotY));
+    axisA[1] = VGet(sinf(m_RotY), 0.0f, cosf(m_RotY));
 
-
+    // ‘ŠŽè‘¤‚Ì‰ñ“]Ž²
     VECTOR axisB[2];
 
-    axisB[0] = VGet(cosf(other->GetRotation()), 0, sinf(other->GetRotation()));
+    axisB[0] = VGet(
+        cosf(other->GetRotation()),
+        0.0f,
+        -sinf(other->GetRotation()));
 
-    axisB[1] = VGet(-sinf(other->GetRotation()), 0, cosf(other->GetRotation()));
-
+    axisB[1] = VGet(
+        sinf(other->GetRotation()),
+        0.0f,
+        cosf(other->GetRotation()));
 
     // ’†S‹——£
     VECTOR distance = MyMath::VecSub(posB, posA);
@@ -167,6 +170,104 @@ bool CollisionOBB::CheckOBB(const CollisionOBB* other) const
         return false;
     }
 
+
+    return true;
+}
+
+// Ray”»’è
+bool CollisionOBB::CheckRayHit(
+    VECTOR rayStart,
+    VECTOR rayEnd,
+    float* outT) const
+{
+    if (!m_IsActive || !m_TargetPos)
+    {
+        return false;
+    }
+
+    const VECTOR center = MyMath::VecAdd(*m_TargetPos, m_LocalPos);
+
+    // YŽ²‰ñ“]‚ð‹t‰ñ“]‚µ‚Äƒ[ƒJƒ‹À•W‚Ö•ÏŠ·
+    const float c = cosf(m_RotY);
+    const float s = sinf(m_RotY);
+
+    auto ToLocal = [&](VECTOR position) -> VECTOR
+        {
+            const VECTOR diff = MyMath::VecSub(position, center);
+
+            return VGet(
+                diff.x * c - diff.z * s,
+                diff.y,
+                diff.x * s + diff.z * c
+            );
+        };
+
+    const VECTOR localStart = ToLocal(rayStart);
+    const VECTOR localEnd = ToLocal(rayEnd);
+
+    const VECTOR halfSize = VScale(m_Size, 0.5f);
+
+    float tMin = 0.0f;
+    float tMax = 1.0f;
+
+    const float start[3] =
+    {
+        localStart.x,
+        localStart.y,
+        localStart.z
+    };
+
+    const float end[3] =
+    {
+        localEnd.x,
+        localEnd.y,
+        localEnd.z
+    };
+
+    const float half[3] =
+    {
+        halfSize.x,
+        halfSize.y,
+        halfSize.z
+    };
+
+    constexpr float EPSILON = 0.000001f;
+
+    for (int i = 0; i < 3; i++)
+    {
+        const float direction = end[i] - start[i];
+
+        if (fabsf(direction) < EPSILON)
+        {
+            if (start[i] < -half[i] || start[i] > half[i])
+            {
+                return false;
+            }
+
+            continue;
+        }
+
+        float t1 = (-half[i] - start[i]) / direction;
+        float t2 = (half[i] - start[i]) / direction;
+
+        if (t1 > t2)
+        {
+            std::swap(t1, t2);
+        }
+
+        tMin = (std::max)(tMin, t1);
+        tMax = (std::min)(tMax, t2);
+
+        if (tMin > tMax)
+        {
+            return false;
+        }
+    }
+
+    if (outT)
+    {
+        *outT = tMin;
+    }
 
     return true;
 }

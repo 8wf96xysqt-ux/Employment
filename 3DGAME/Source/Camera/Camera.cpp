@@ -9,12 +9,16 @@
 #include "CameraStrategy.h"
 #include "../GameSetting/Color.h"
 
-constexpr float CAMERA_NEAR_CLIP = 1.0f;
-constexpr float CAMERA_FAR_CLIP = 300.0f;
-constexpr float OCCLUSION_ALPHA = 70.0f;
-constexpr float NORMAL_ALPHA = 255.0f;
-constexpr float CAMERA_PULL_MARGIN = 0.3f;
-constexpr float CAMERA_MIN_DISTANCE = 0.5f;
+namespace 
+{
+	constexpr float CAMERA_NEAR_CLIP = 1.0f;
+	constexpr float CAMERA_FAR_CLIP = 300.0f;
+	constexpr float OCCLUSION_ALPHA = 70.0f;
+	constexpr float NORMAL_ALPHA = 255.0f;
+	constexpr float CAMERA_PULL_MARGIN = 0.3f;
+	constexpr float CAMERA_MIN_DISTANCE = 0.5f;
+
+}
 
 Camera::Camera()
 	:m_Pos(VGet(0.0f, 0.0f, 0.0f))
@@ -83,17 +87,26 @@ void Camera::Update()
 		m_Strategy->Update(this);
 	}
 
-	// ストラテジーが計算した理想位置を元に遮蔽処理を行う
-	float nearestT = UpdateOcclusion();
+	// オクルージョン処理
+	if (m_Strategy && m_Strategy->IsOcclusionEnabled())
+	{
+		float nearestT = UpdateOcclusion();
 
-	// 最終的なカメラ座標を決定する
-	m_Pos = CalcPulledCameraPos(m_RaycastTarget,m_IdealPos,nearestT);
+		// 遮蔽状態に応じてカメラ位置を調整
+		m_Pos = CalcPulledCameraPos(
+			m_RaycastTarget,
+			m_IdealPos,
+			nearestT
+		);
+	}
+	else
+	{
+		// オクルージョンを使用しない場合は理想位置を使用
+		m_Pos = m_IdealPos;
 
-	// DxLibのカメラに反映する
-	SetCameraPositionAndTargetAndUpVec(m_Pos,m_Target,m_UpVec);
-
-	// 最終的なカメラ座標を決定する
-	m_Pos = CalcPulledCameraPos(m_RaycastTarget, m_IdealPos, nearestT);
+		// デバッグ用ヒット数をリセット
+		m_DebugHitCount = 0;
+	}
 
 	// シェイクのオフセット
 	VECTOR shakeOffset = VGet(0.0f, 0.0f, 0.0f);
@@ -115,7 +128,11 @@ void Camera::Update()
 	// シェイクを加えてカメラに反映
 	VECTOR cameraPos = VAdd(m_Pos, shakeOffset);
 
-	SetCameraPositionAndTargetAndUpVec(cameraPos, m_Target, m_UpVec);
+	SetCameraPositionAndTargetAndUpVec(
+		cameraPos,
+		m_Target,
+		m_UpVec
+	);
 }
 
 void Camera::StartShake(float power, float duration)
@@ -238,13 +255,13 @@ void Camera::Draw()
 #ifdef _DEBUG
 
 	// カメラ座標をデバッグ表示する
-	DrawFormatString(0, 160, Color::Yellow(), "カメラの座標[%f, %f, %f]", m_Pos.x, m_Pos.y, m_Pos.z);
+	DrawFormatString(0, 260, Color::Yellow(), "カメラの座標[%f, %f, %f]", m_Pos.x, m_Pos.y, m_Pos.z);
 
 	// 注視点をデバッグ表示する
-	DrawFormatString(0, 180, Color::Yellow(), "ターゲット[%f, %f, %f]", m_Target.x, m_Target.y, m_Target.z);
+	DrawFormatString(0, 280, Color::Yellow(), "ターゲット[%f, %f, %f]", m_Target.x, m_Target.y, m_Target.z);
 
 	// 遮蔽ヒット数をデバッグ表示する
-	DrawFormatString(0, 200, Color::Yellow(), "遮蔽ヒット数[%d]", m_DebugHitCount);
+	DrawFormatString(0, 300, Color::Yellow(), "遮蔽ヒット数[%d]", m_DebugHitCount);
 
 	// カメラ座標からX方向へテスト線を描画する
 	VECTOR testEnd = VAdd(m_Pos, VGet(5.0f, 0.0f, 0.0f));

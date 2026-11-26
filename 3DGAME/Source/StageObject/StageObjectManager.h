@@ -7,6 +7,8 @@ class Floor;
 class Ground;
 class Block;
 class Prop;
+class HalfBlock;
+class ReSpawnPoint;
 
 
 // ステージオブジェクト管理クラス
@@ -43,6 +45,14 @@ public:
 	Prop* CreateProp(int id);
 	Prop* CreateProp(int id, VECTOR pos, VECTOR rot, VECTOR scale);
 
+	//ハーフブロックを生成する
+	HalfBlock* CreateHalfBlock(int id);
+	HalfBlock* CreateHalfBlock(int id, VECTOR pos, VECTOR rot, VECTOR scale);
+
+	//リスポーン地点のオブジェクトを生成する
+	ReSpawnPoint* CreateReSpawnPoint(int id);
+	ReSpawnPoint* CreateReSpawnPoint(int id, VECTOR pos, VECTOR rot, VECTOR scale);
+
 	// 管理中のステージオブジェクトを取得する
 	std::vector<StageObject*> GetStageObjects() { return m_StageObjects; }
 
@@ -54,4 +64,6 @@ private:
 	Ground* m_OriginalGround;
 	Block* m_OriginalBlocks;
 	Prop* m_OriginalProp;
+	HalfBlock* m_OriginalHalfBlocks;
+	ReSpawnPoint* m_OriginalReSpawnPoints;
 };
