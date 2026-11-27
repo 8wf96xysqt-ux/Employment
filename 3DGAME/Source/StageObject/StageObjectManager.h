@@ -9,6 +9,7 @@ class Block;
 class Prop;
 class HalfBlock;
 class ReSpawnPoint;
+class Rope;
 
 
 // ステージオブジェクト管理クラス
@@ -53,6 +54,10 @@ public:
 	ReSpawnPoint* CreateReSpawnPoint(int id);
 	ReSpawnPoint* CreateReSpawnPoint(int id, VECTOR pos, VECTOR rot, VECTOR scale);
 
+	//ロープを生成する
+	Rope* CreateRope(int id);
+	Rope* CreateRope(int id, VECTOR pos, VECTOR rot, VECTOR scale);
+
 	// 管理中のステージオブジェクトを取得する
 	std::vector<StageObject*> GetStageObjects() { return m_StageObjects; }
 
@@ -66,4 +71,5 @@ private:
 	Prop* m_OriginalProp;
 	HalfBlock* m_OriginalHalfBlocks;
 	ReSpawnPoint* m_OriginalReSpawnPoints;
+	Rope* m_OriginalRopes;
 };

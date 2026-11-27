@@ -217,6 +217,7 @@
     <ClCompile Include="Source\StageObject\HalfBlock\HalfBlock.cpp" />
     <ClCompile Include="Source\StageObject\Prop\Prop.cpp" />
     <ClCompile Include="Source\StageObject\ReSpawnPoint\ReSpawnPoint.cpp" />
+    <ClCompile Include="Source\StageObject\Rope\Rope.cpp" />
     <ClCompile Include="Source\StageObject\StageObject.cpp" />
     <ClCompile Include="Source\StageObject\StageObjectManager.cpp" />
     <ClCompile Include="Source\Stage\StageManager.cpp" />
@@ -321,6 +322,8 @@
     <ClInclude Include="Source\StageObject\Prop\PropParameter.h" />
     <ClInclude Include="Source\StageObject\ReSpawnPoint\ReSpawnPoint.h" />
     <ClInclude Include="Source\StageObject\ReSpawnPoint\ReSpawnPointParameter.h" />
+    <ClInclude Include="Source\StageObject\Rope\Rope.h" />
+    <ClInclude Include="Source\StageObject\Rope\RopeParameter.h" />
     <ClInclude Include="Source\StageObject\StageObject.h" />
     <ClInclude Include="Source\StageObject\StageObjectManager.h" />
     <ClInclude Include="Source\Stage\StageManager.h" />

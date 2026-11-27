@@ -7,6 +7,7 @@
 #include "../StageObject/Ground/GroundParameter.h"
 #include "../StageObject/HalfBlock/HalfBlockParameter.h"
 #include "../StageObject/ReSpawnPoint/ReSpawnPointParameter.h"
+#include "../StageObject/Rope/RopeParameter.h"
 #include "../StageObject/Prop/PropParameter.h"
 #include "../Gimmick/GimmickManager.h"
 
@@ -138,10 +139,6 @@ void StageManager::Start()
         {
             StageObjectManager::GetInstance()->CreateProp(FENCE_MODEL_00, obj.pos, obj.rot, obj.scale);
         }
-        else if (obj.id == FENCE_01)
-        {
-            StageObjectManager::GetInstance()->CreateProp(FENCE_MODEL_01, obj.pos, obj.rot, obj.scale);
-        }
         else if (obj.id == HALF_BLOCK_00)
         {
             StageObjectManager::GetInstance()->CreateHalfBlock(HALF_BLOCK_MODEL_00, obj.pos, obj.rot, obj.scale);
@@ -150,6 +147,10 @@ void StageManager::Start()
         {
             StageObjectManager::GetInstance()->CreateReSpawnPoint(RESPAWN_POINT_MODEL_00, obj.pos, obj.rot, obj.scale);
 		}
+        else if (obj.id == ROPE_00)
+        {
+			StageObjectManager::GetInstance()->CreateRope(ROPE_MODEL_00, obj.pos, obj.rot, obj.scale);
+        }
         
     }
 

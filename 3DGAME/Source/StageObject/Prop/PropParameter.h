@@ -1,7 +1,5 @@
 enum PropID
 {
-    FENCE_MODEL_00,
-    //90度ver
-    FENCE_MODEL_01,
+	FENCE_MODEL_00, // フェンス
     PROP_MODEL_MAX
 };

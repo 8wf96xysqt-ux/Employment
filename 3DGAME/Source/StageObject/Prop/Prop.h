@@ -3,18 +3,12 @@
 
 class CollisionAABB;
 
-// PropƒNƒ‰ƒX
 class Prop : public StageObject
 {
 public:
-	Prop();
-	~Prop() {};
+    Prop() = default;
+    ~Prop() = default;
 
-	void Start() override;
-	StageObject* Clone() override;
-
-	void SetPropID(int id);
-
-private:
-	int m_PropID;
+    void Start() override;
+    StageObject* Clone() override;
 };

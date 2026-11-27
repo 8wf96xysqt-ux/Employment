@@ -103,7 +103,7 @@ void PlayerDataManager::Load()
             else if (name == "HoverMoveSpeed")
                 m_PlayerData.hoverMoveSpeed = data;
             else if (name == "MaxHp")
-                m_PlayerData.maxHP = data;
+                m_PlayerData.maxHP = static_cast<int>(data);
             else if (name == "Scale")
                 m_PlayerData.scale = data;
             else if (name == "AABBSizeX")

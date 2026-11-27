@@ -83,16 +83,16 @@ struct EventTriggerObject
 /// <summary>
 /// Unityの配置アセットに対応する地形オブジェクトID定義
 /// </summary>
-enum LcateObjectID
+enum LocateObjectID
 {
     FLOOR_00,
     BLOCK_00,
     DIRT_FLOOR_01,
     GRASS_FLOOR_01,
     FENCE_00,
-    FENCE_01,
     HALF_BLOCK_00,
     SPAWN_POINT_00,
+    ROPE_00,
     LOCATE_OBJECT_MAX
 };
 

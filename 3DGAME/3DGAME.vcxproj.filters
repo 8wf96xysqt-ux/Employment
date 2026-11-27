@@ -142,6 +142,9 @@
     <Filter Include="Source\Gimmick\SpikeTrapCenter">
       <UniqueIdentifier>{c57b4a55-4d66-48b3-9a6a-c01cf49ddb7d}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\StageObject\Rope">
+      <UniqueIdentifier>{1c8d3479-3feb-4d8d-be1b-c0e03cf78934}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\Main.cpp">
@@ -395,6 +398,9 @@
     </ClCompile>
     <ClCompile Include="Source\Gimmick\SpikeTrapCenter\SpikeTrapCenter.cpp">
       <Filter>Source\Gimmick\SpikeTrapCenter</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\StageObject\Rope\Rope.cpp">
+      <Filter>Source\StageObject\Rope</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -709,6 +715,12 @@
     </ClInclude>
     <ClInclude Include="Source\Gimmick\SpikeTrapCenter\SpikeTrapCenter.h">
       <Filter>Source\Gimmick\SpikeTrapCenter</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\StageObject\Rope\Rope.h">
+      <Filter>Source\StageObject\Rope</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\StageObject\Rope\RopeParameter.h">
+      <Filter>Source\StageObject\Rope</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

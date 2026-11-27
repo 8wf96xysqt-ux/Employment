@@ -11,6 +11,8 @@
 #include "HalfBlock/HalfBlockParameter.h"
 #include "ReSpawnPoint/ReSpawnPoint.h"
 #include "ReSpawnPoint/ReSpawnPointParameter.h"
+#include "Rope/Rope.h"
+#include "Rope/RopeParameter.h"
 
 StageObjectManager* StageObjectManager::m_Instance = nullptr;
 
@@ -22,6 +24,7 @@ StageObjectManager::StageObjectManager()
 	, m_OriginalProp(nullptr)
 	, m_OriginalHalfBlocks(nullptr)
 	, m_OriginalReSpawnPoints(nullptr)
+	, m_OriginalRopes(nullptr)
 {
 }
 
@@ -39,6 +42,7 @@ void StageObjectManager::Init()
 	m_OriginalProp   = new Prop[PROP_MODEL_MAX];
 	m_OriginalHalfBlocks = new HalfBlock[HALF_BLOCK_MODEL_MAX];
 	m_OriginalReSpawnPoints = new ReSpawnPoint[RESPAWN_POINT_MODEL_MAX];
+	m_OriginalRopes = new Rope[ROPE_MODEL_MAX];
 }
 
 /// <summary>
@@ -58,13 +62,15 @@ void StageObjectManager::Load()
 
 	//小道具をロード
 	m_OriginalProp[FENCE_MODEL_00].Load("Data/Prop/Fence.x");
-	m_OriginalProp[FENCE_MODEL_01].Load("Data/Prop/Fence_01.x");
 
 	// ハーフブロックをロード
 	m_OriginalHalfBlocks[HALF_BLOCK_MODEL_00].Load("Data/HalfBlock/HalfBlock.x");
 
 	//リスポーン地点のオブジェクトをロード
 	m_OriginalReSpawnPoints[RESPAWN_POINT_MODEL_00].Load("Data/Prop/Stump2.x");
+
+	//ロープをロード
+	m_OriginalRopes[ROPE_MODEL_00].Load("Data/Rope/Rope.x");
 }
 
 void StageObjectManager::Start()
@@ -99,6 +105,7 @@ void StageObjectManager::Fin()
 	delete[] m_OriginalProp;
 	delete[] m_OriginalHalfBlocks;
 	delete[] m_OriginalReSpawnPoints;
+	delete[] m_OriginalRopes;
 
 	m_OriginalFloors = nullptr;
 	m_OriginalGround = nullptr;
@@ -106,6 +113,7 @@ void StageObjectManager::Fin()
 	m_OriginalProp = nullptr;
 	m_OriginalHalfBlocks = nullptr;
 	m_OriginalReSpawnPoints = nullptr;
+	m_OriginalRopes = nullptr;
 }
 
 Floor* StageObjectManager::CreateFloor(int id)
@@ -220,13 +228,11 @@ Block* StageObjectManager::CreateBlock(int id, VECTOR pos, VECTOR rot, VECTOR sc
 
 Prop* StageObjectManager::CreateProp(int id)
 {
-	// IDチェック
 	if (id < 0 || id >= PROP_MODEL_MAX)
 	{
 		return nullptr;
 	}
 
-	// オリジナルから複製して生成
 	StageObject* prop = m_OriginalProp[id].Clone();
 
 	if (prop == nullptr)
@@ -234,14 +240,9 @@ Prop* StageObjectManager::CreateProp(int id)
 		return nullptr;
 	}
 
-	Prop* result = static_cast<Prop*>(prop);
-	result->SetPropID(id);
-
-	// リストに追加
 	m_StageObjects.push_back(prop);
 
 	return static_cast<Prop*>(prop);
-	
 }
 
 Prop* StageObjectManager::CreateProp(int id, VECTOR pos, VECTOR rot, VECTOR scale)
@@ -264,7 +265,7 @@ HalfBlock* StageObjectManager::CreateHalfBlock(int id)
 	{
 		return nullptr;
 	}
-	
+
 	StageObject* halfBlock = m_OriginalHalfBlocks[id].Clone();
 
 	if (halfBlock == nullptr)
@@ -272,9 +273,6 @@ HalfBlock* StageObjectManager::CreateHalfBlock(int id)
 		return nullptr;
 	}
 
-	HalfBlock* result = static_cast<HalfBlock*>(halfBlock);
-	
-	// リストに追加
 	m_StageObjects.push_back(halfBlock);
 
 	return static_cast<HalfBlock*>(halfBlock);
@@ -328,4 +326,37 @@ ReSpawnPoint* StageObjectManager::CreateReSpawnPoint(int id, VECTOR pos, VECTOR 
 	reSpawnPoint->SetTransform(pos, rot, scale);
 	return reSpawnPoint;
 
+}
+
+Rope* StageObjectManager::CreateRope(int id)
+{
+	//IDチェック
+	if (id < 0 || id >= ROPE_MODEL_MAX)
+	{
+		return nullptr;
+	}
+
+	StageObject* rope = m_OriginalRopes[id].Clone();
+
+	if (rope == nullptr)
+	{
+		return nullptr;
+	}
+
+	m_StageObjects.push_back(rope);
+
+	return static_cast<Rope*>(rope);
+	
+}
+
+Rope* StageObjectManager::CreateRope(int id, VECTOR pos, VECTOR rot, VECTOR scale)
+{
+	Rope* rope = CreateRope(id);
+
+	if (rope == nullptr)
+	{
+		return nullptr;
+	}
+	rope->SetTransform(pos, rot, scale);
+	return rope;
 }

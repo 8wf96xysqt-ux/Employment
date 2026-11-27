@@ -748,14 +748,17 @@ void Player::CheckHitStageObjects(const std::vector<StageObject*>& objects)
     // SpikeTrapCenterとの接触判定
     for (StageObject* obj : m_HitStageObjects)
     {
-        SpikeTrapCenter* spikeTrap = dynamic_cast<SpikeTrapCenter*>(obj);
+        SpikeTrapCenter* spikeTrap =
+            dynamic_cast<SpikeTrapCenter*>(obj);
 
         if (spikeTrap == nullptr)
         {
             continue;
         }
 
-        TakeDamage(spikeTrap->GetDamage());
+        // 接触したら即死
+        Kill();
+        break;
     }
 
     // 接地状態に応じた処理

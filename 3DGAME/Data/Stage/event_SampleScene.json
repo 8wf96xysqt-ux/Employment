@@ -6,6 +6,33 @@
             "checkPointID": 0,
             "range": 3.0,
             "aabbSize": {
+                "x": 26.0,
+                "y": 6.0,
+                "z": 5.0
+            },
+            "position": {
+                "x": -21.0,
+                "y": 29.5,
+                "z": 155.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "scale": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "name": "CameraChenge2D (2)"
+        },
+        {
+            "id": 1,
+            "type": 1,
+            "checkPointID": 0,
+            "range": 3.0,
+            "aabbSize": {
                 "x": 13.0,
                 "y": 7.0,
                 "z": 5.0
@@ -26,33 +53,6 @@
                 "z": 1.0
             },
             "name": "CameraChenge2D"
-        },
-        {
-            "id": 1,
-            "type": 1,
-            "checkPointID": 0,
-            "range": 3.0,
-            "aabbSize": {
-                "x": 4.0,
-                "y": 12.0,
-                "z": 4.0
-            },
-            "position": {
-                "x": 7.000000476837158,
-                "y": 24.5,
-                "z": 156.0
-            },
-            "rotation": {
-                "x": 0.0,
-                "y": 0.0,
-                "z": 0.0
-            },
-            "scale": {
-                "x": 1.0,
-                "y": 1.0,
-                "z": 1.0
-            },
-            "name": "CameraChenge2D (1)"
         },
         {
             "id": 2,
@@ -110,33 +110,6 @@
         },
         {
             "id": 4,
-            "type": 1,
-            "checkPointID": 0,
-            "range": 3.0,
-            "aabbSize": {
-                "x": 26.0,
-                "y": 6.0,
-                "z": 5.0
-            },
-            "position": {
-                "x": -21.0,
-                "y": 29.5,
-                "z": 155.5
-            },
-            "rotation": {
-                "x": 0.0,
-                "y": 0.0,
-                "z": 0.0
-            },
-            "scale": {
-                "x": 1.0,
-                "y": 1.0,
-                "z": 1.0
-            },
-            "name": "CameraChenge2D (2)"
-        },
-        {
-            "id": 5,
             "type": 2,
             "checkPointID": 0,
             "range": 3.0,
@@ -161,6 +134,33 @@
                 "z": 1.0
             },
             "name": "CameraChenge3D"
+        },
+        {
+            "id": 5,
+            "type": 1,
+            "checkPointID": 0,
+            "range": 3.0,
+            "aabbSize": {
+                "x": 4.0,
+                "y": 12.0,
+                "z": 4.0
+            },
+            "position": {
+                "x": 7.000000476837158,
+                "y": 24.5,
+                "z": 156.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "scale": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "name": "CameraChenge2D (1)"
         }
     ]
 }

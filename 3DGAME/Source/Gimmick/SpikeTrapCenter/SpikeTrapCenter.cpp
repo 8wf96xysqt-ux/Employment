@@ -17,7 +17,7 @@ void SpikeTrapCenter::Init()
 
     m_AABB->SetTargetPos(&m_Pos);
     m_AABB->SetLocalPos(VGet(0.0f, 0.0f, 0.0f));
-    m_AABB->SetSize(VGet(0.5f, 0.8f, 0.8f));
+    m_AABB->SetSize(VGet(0.5f, 0.5f, 0.5f));
 }
 
 // ï°êª

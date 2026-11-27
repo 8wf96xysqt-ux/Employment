@@ -501,7 +501,7 @@
             "id": 5,
             "position": {
                 "x": 21.785518646240236,
-                "y": 7.000000476837158,
+                "y": 7.0,
                 "z": 93.76832580566406
             },
             "rotation": {
@@ -515,6 +515,230 @@
                 "z": 1.0
             },
             "name": "Spike_Center",
+            "bouncePower": 0.0,
+            "moveSpeed": 0.0,
+            "pathPoints": [],
+            "rotateSpeed": 0.0,
+            "clockwise": false,
+            "rotationAxis": 0,
+            "damage": 0,
+            "damageInterval": 0.0,
+            "spikeDamage": 1
+        },
+        {
+            "id": 5,
+            "position": {
+                "x": 22.285518646240236,
+                "y": 7.0,
+                "z": 93.76832580566406
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "scale": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "name": "Spike_Center (1)",
+            "bouncePower": 0.0,
+            "moveSpeed": 0.0,
+            "pathPoints": [],
+            "rotateSpeed": 0.0,
+            "clockwise": false,
+            "rotationAxis": 0,
+            "damage": 0,
+            "damageInterval": 0.0,
+            "spikeDamage": 1
+        },
+        {
+            "id": 5,
+            "position": {
+                "x": 22.785518646240236,
+                "y": 7.0,
+                "z": 93.76832580566406
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "scale": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "name": "Spike_Center (2)",
+            "bouncePower": 0.0,
+            "moveSpeed": 0.0,
+            "pathPoints": [],
+            "rotateSpeed": 0.0,
+            "clockwise": false,
+            "rotationAxis": 0,
+            "damage": 0,
+            "damageInterval": 0.0,
+            "spikeDamage": 1
+        },
+        {
+            "id": 5,
+            "position": {
+                "x": 23.285518646240236,
+                "y": 7.0,
+                "z": 93.76832580566406
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "scale": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "name": "Spike_Center (3)",
+            "bouncePower": 0.0,
+            "moveSpeed": 0.0,
+            "pathPoints": [],
+            "rotateSpeed": 0.0,
+            "clockwise": false,
+            "rotationAxis": 0,
+            "damage": 0,
+            "damageInterval": 0.0,
+            "spikeDamage": 1
+        },
+        {
+            "id": 5,
+            "position": {
+                "x": 23.785518646240236,
+                "y": 7.0,
+                "z": 93.76832580566406
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "scale": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "name": "Spike_Center (4)",
+            "bouncePower": 0.0,
+            "moveSpeed": 0.0,
+            "pathPoints": [],
+            "rotateSpeed": 0.0,
+            "clockwise": false,
+            "rotationAxis": 0,
+            "damage": 0,
+            "damageInterval": 0.0,
+            "spikeDamage": 1
+        },
+        {
+            "id": 5,
+            "position": {
+                "x": 24.285518646240236,
+                "y": 7.0,
+                "z": 93.76832580566406
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "scale": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "name": "Spike_Center (5)",
+            "bouncePower": 0.0,
+            "moveSpeed": 0.0,
+            "pathPoints": [],
+            "rotateSpeed": 0.0,
+            "clockwise": false,
+            "rotationAxis": 0,
+            "damage": 0,
+            "damageInterval": 0.0,
+            "spikeDamage": 1
+        },
+        {
+            "id": 5,
+            "position": {
+                "x": 27.5,
+                "y": 10.0,
+                "z": 98.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "scale": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "name": "Spike_Center (6)",
+            "bouncePower": 0.0,
+            "moveSpeed": 0.0,
+            "pathPoints": [],
+            "rotateSpeed": 0.0,
+            "clockwise": false,
+            "rotationAxis": 0,
+            "damage": 0,
+            "damageInterval": 0.0,
+            "spikeDamage": 1
+        },
+        {
+            "id": 5,
+            "position": {
+                "x": 28.0,
+                "y": 10.0,
+                "z": 98.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "scale": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "name": "Spike_Center (7)",
+            "bouncePower": 0.0,
+            "moveSpeed": 0.0,
+            "pathPoints": [],
+            "rotateSpeed": 0.0,
+            "clockwise": false,
+            "rotationAxis": 0,
+            "damage": 0,
+            "damageInterval": 0.0,
+            "spikeDamage": 1
+        },
+        {
+            "id": 5,
+            "position": {
+                "x": 28.5,
+                "y": 10.0,
+                "z": 98.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "scale": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "name": "Spike_Center (8)",
             "bouncePower": 0.0,
             "moveSpeed": 0.0,
             "pathPoints": [],
